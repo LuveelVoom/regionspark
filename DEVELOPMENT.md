@@ -199,3 +199,13 @@ lifeview.js. drift (github.com/LuveelVoom/drift) findings. lifeweb/vls (github.c
 - Oracle comparison `tests/run_cases.sh`, single-threaded: all ten cases IDENTICAL (about an hour; the
   Python oracle is the slow part).
 - D8 q4i known find (offset 11,5, p72) reproduced; `tests/check_bundle.py` passes on it.
+
+## 2026-11-27 polish
+- MAP rules are checked for all 8 square symmetries at start-up (error unless `--allow-anisotropic`);
+  agrees with casim's symmetry list on an isotropic MAP (B3/S23), a rule with only the left-right
+  mirror, and one with none. The MAP parser still accepts strings longer than 86 characters (pre-existing).
+- Progress line: offsets done, finds, elapsed, rough time left (assumes equal time per offset).
+  `--quiet` (the flag existed in Config but no option set it), `--help`, `--a` must be 0/1, `--gens` >= 1.
+- `# done:` line now ends with the elapsed time; nothing in tests/ parses it. Otherwise output
+  identical to the previous build on D8 q4i offsets 9..12 x 3..6 (the known p72 find).
+- Not rerun: tests/run_cases.sh (the hour-long oracle comparison); search code untouched.

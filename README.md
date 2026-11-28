@@ -2,7 +2,8 @@
 
 A standalone C++17 port of hotdogPi's one-spark oscillator search (ConwayLife.com forum, "Golly
 scripts" page 12, post of July 6th 2021), for any INT (Hensel) rule without B0. MAP rules are accepted
-too, but the search assumes symmetric patterns stay symmetric, so use only D8-symmetric MAP rules.
+too, but the search assumes symmetric patterns stay symmetric, so a MAP rule without all 8 square
+symmetries is refused (`--allow-anisotropic` runs it anyway).
 
 It places symmetric copies of an active region, hits them with a small spark, and reports when the
 region comes back: a **partial** oscillator that needs sparkers to supply that spark every period.
@@ -23,7 +24,7 @@ region comes back: a **partial** oscillator that needs sparkers to supply that s
 - Each mode has a default offset range (`--x A:B --y A:B` to change it). The search covers every
   offset, so a full run per mode takes minutes to hours depending on the rule; `--threads N` uses
   N cores (output is the same for any N).
-- Progress goes to stderr, results to stdout.
+- Progress (offsets done, finds, elapsed time, estimated time left) goes to stderr, results to stdout.
 
 ## Reading the output
 
@@ -129,6 +130,8 @@ With `--sparks`, the run file's header gets a `# sparks:` line with the lists us
 | `--max-finds N` | at most N reported finds per offset | — |
 | `--sparks SPEC` | replace the spark lists (see Changing the spark list) | the `sparks = [...]` lines |
 | `--trace` | list each (x,y,z) searched and generations simulated | — |
+| `--quiet` | no progress line on stderr | — |
+| `--allow-anisotropic` | run with a MAP rule that lacks some square symmetry (finds can be wrong) | — |
 
 The posted script has its catalyst settings switched on; the author says to switch them off for
 searches without catalysts, so here they default to off.

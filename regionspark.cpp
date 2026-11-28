@@ -24,6 +24,7 @@
 
 #include <algorithm>
 #include <array>
+#include <chrono>
 #include <cctype>
 #include <cstdint>
 #include <cstdio>
@@ -102,6 +103,38 @@ static void parse_part(const string &s, int centre) {
             set_sym(rep_for(n, li) | (centre << 4), neg ? 0 : 1);
         }
     }
+}
+
+// Names of the square symmetries the rule table lacks ("" if it has all 8).
+// The search mirrors and rotates the pattern and its sparks, and accepts a box
+// that comes back mirrored or rotated, so it needs all of them.
+static string missing_symmetries() {
+    static const char *names[8] = {"", "90-degree rotation", "180-degree rotation", "270-degree rotation",
+                                   "left-right mirror", "up-down mirror", "diagonal mirror", "antidiagonal mirror"};
+    string out;
+    for (int t = 1; t < 8; t++) {
+        bool ok = true;
+        for (int i = 0; i < 512 && ok; i++) {
+            int j = 0;
+            for (int k = 0; k < 9; k++) {
+                if (!((i >> (8 - k)) & 1)) continue;
+                int r = k / 3 - 1, c = k % 3 - 1, r2 = r, c2 = c;   // row, column from the centre
+                switch (t) {
+                    case 1: r2 = c; c2 = -r; break;   // 90 degrees clockwise
+                    case 2: r2 = -r; c2 = -c; break;
+                    case 3: r2 = -c; c2 = r; break;
+                    case 4: c2 = -c; break;
+                    case 5: r2 = -r; break;
+                    case 6: r2 = c; c2 = r; break;
+                    case 7: r2 = -c; c2 = -r; break;
+                }
+                j |= 1 << (8 - ((r2 + 1) * 3 + (c2 + 1)));
+            }
+            ok = RULE[i] == RULE[j];
+        }
+        if (!ok) out += (out.empty() ? "" : ", ") + string(names[t]);
+    }
+    return out;
 }
 
 static void parse_rule(const string &rule) {
@@ -508,6 +541,7 @@ struct Config {
     bool sparks_set = false;      // --sparks given (printed in the header)
     int threads = 0;
     bool quiet = false;
+    bool allow_aniso = false;
     bool trace = false;  // print every (x,y) visited, like g.show
 };
 
@@ -930,8 +964,8 @@ static string sparks_text(const Config &cf) {
     return out;
 }
 
-static void usage() {
-    fprintf(stderr,
+static void usage(int code = 1) {
+    fprintf(code ? stderr : stdout,
             "usage: regionspark --pattern RLE [options]\n"
             "  --rule R            Hensel rule, e.g. B3/S23-q4i, or MAP... (default B3/S23)\n"
             "  --pattern RLE       pattern RLE (header line optional); or --pattern-file F\n"
@@ -953,8 +987,10 @@ static void usage() {
             "  --skip-period L     drop finds whose period is a multiple of one in L, e.g. 24 (not in the original)\n"
             "  --sparks SPEC       spark lists per edge-run length, e.g. '1:-2,-1 0,1;*:0 0,2' (see README; not in the original)\n"
             "  --threads N         OpenMP threads (default: all); use 1 to compare with the original\n"
-            "  --trace             list every (x,y,z) actually searched\n");
-    exit(1);
+            "  --trace             list every (x,y,z) actually searched\n"
+            "  --quiet             no progress line on stderr\n"
+            "  --allow-anisotropic run with a MAP rule that lacks some square symmetry (finds can be wrong)\n");
+    exit(code);
 }
 
 int main(int argc, char **argv) {
@@ -998,6 +1034,9 @@ int main(int argc, char **argv) {
             try { parse_sparks(need(i), cf); } catch (std::exception &e) { fprintf(stderr, "error: %s\n", e.what()); return 1; }
         }
         else if (o == "--threads") cf.threads = atoi(need(i).c_str());
+        else if (o == "--quiet") cf.quiet = true;
+        else if (o == "--allow-anisotropic") cf.allow_aniso = true;
+        else if (o == "--help" || o == "-h") { usage(0); }
         else if (o == "--trace") cf.trace = true;
         else if (o == "--dump-rule") {  // testing: print the 512-entry table (Golly layout) and exit
             try { parse_rule(need(i)); } catch (std::exception &e) { printf("ERR %s\n", e.what()); return 0; }
@@ -1016,6 +1055,18 @@ int main(int argc, char **argv) {
         return 1;
     }
     if (cf.input.empty()) { fprintf(stderr, "empty pattern\n"); return 1; }
+    {
+        string miss = missing_symmetries();
+        if (!miss.empty()) {
+            fprintf(stderr, "%s: the rule lacks %s. The search mirrors and rotates the pattern and its sparks and "
+                    "accepts mirrored or rotated returns, so finds in this rule can be wrong.%s\n",
+                    cf.allow_aniso ? "warning" : "error", miss.c_str(),
+                    cf.allow_aniso ? "" : " Use --allow-anisotropic to run anyway.");
+            if (!cf.allow_aniso) return 1;
+        }
+    }
+    if (cf.a != 0 && cf.a != 1) { fprintf(stderr, "error: --a must be 0 or 1\n"); return 1; }
+    if (cf.gens < 1 || cf.gens2 < 1) { fprintf(stderr, "error: --gens and --gens2 must be at least 1\n"); return 1; }
 
     // width/height = bounding box of the input put at (0,0)
     int ix0 = INT32_MAX, ix1 = INT32_MIN, iy0 = INT32_MAX, iy1 = INT32_MIN;
@@ -1158,6 +1209,9 @@ int main(int argc, char **argv) {
     size_t printed = 0;
     long firststop = -1;
     int nfound = 0;
+    long nfinds = 0;
+    const auto t0 = std::chrono::steady_clock::now();
+    auto lastShown = t0 - std::chrono::seconds(10);
 #pragma omp parallel for schedule(dynamic, 1)
     for (long ti = 0; ti < (long)tasks.size(); ti++) {
         bool skip;
@@ -1173,10 +1227,25 @@ int main(int argc, char **argv) {
                 if (firststop >= 0 && (long)printed > firststop) { printed = tasks.size(); break; }
                 fputs(results[printed].text.c_str(), stdout);
                 if (results[printed].found) nfound++;
+                nfinds += (long)results[printed].finds.size();
                 printed++;
             }
             fflush(stdout);
-            if (!cf.quiet) fprintf(stderr, "\r%zu/%zu offsets done", printed, tasks.size());
+            auto now = std::chrono::steady_clock::now();
+            if (!cf.quiet && (now - lastShown > std::chrono::milliseconds(500) || printed == tasks.size())) {
+                lastShown = now;
+                double el = std::chrono::duration<double>(now - t0).count();
+                size_t ndone = 0;
+                for (char d : done) ndone += d;
+                string eta = "";
+                if (ndone > 0 && ndone < tasks.size()) {
+                    double left = el * (double)(tasks.size() - ndone) / (double)ndone;
+                    char b[64];
+                    snprintf(b, sizeof b, ", about %.0f s left", left);
+                    eta = b;
+                }
+                fprintf(stderr, "\r%zu/%zu offsets done, %ld find(s), %.0f s%s   ", ndone, tasks.size(), nfinds, el, eta.c_str());
+            }
         }
     }
     if (!cf.quiet) fprintf(stderr, "\n");
@@ -1195,6 +1264,7 @@ int main(int argc, char **argv) {
     long nskipped = 0;
     for (size_t i = 0; i < printed && i < results.size(); i++) nskipped += results[i].skipped;
     if (cf.skip_unsparked || cf.max_finds || !cf.skip_periods.empty()) printf("# skipped: %ld find(s) (--skip-unsparked / --max-finds / --skip-period)\n", nskipped);
-    printf("# done: %d offset(s) with finds\n", nfound);
+    printf("# done: %d offset(s) with finds, %.1f s\n", nfound,
+           std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count());
     return 0;
 }
