@@ -18,5 +18,6 @@ nomp:
 test: regionspark
 	python3 tests/test_rule.py
 	sh tests/run_cases.sh stop
+	sh tests/run_anywhere.sh
 
 .PHONY: nomp test

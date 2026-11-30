@@ -538,12 +538,22 @@ struct Config {
         {{-1}, {0}, {2}, {-2, -1}, {-1, 0}, {1, 2}, {2, 3}},
         {{-1}, {0}, {1}, {2}, {3}, {-2, -1}, {-1, 0}, {2, 3}, {3, 4}},
         {{-1}, {0}, {1}, {2}, {3}, {4}, {-2, -1}, {-1, 0}, {0, 1}, {1, 2}, {2, 3}, {3, 4}, {4, 5}}};
+    // sparkcols[L][s]: column of each cell of sparks[L][s], relative to the edge column (C1 only, ROW@COL);
+    // an empty list means every cell is in column -2
+    vector<vector<int>> sparkcols[5];
     bool sparks_set = false;      // --sparks given (printed in the header)
+    bool sparks_2d = false;       // some cell has a column other than -2
     int threads = 0;
     bool quiet = false;
     bool allow_aniso = false;
     bool trace = false;  // print every (x,y) visited, like g.show
+    bool anywhere = false;  // C1 --match-anywhere: report isolated copies of [1] in any orientation, anywhere
+    int msurvive = 0;       // --match-survive K: the copy's K-generation light cone must be undisturbed
 };
+
+// --match-anywhere transforms of [1]: (x, y) -> (m0*x + m1*y, m2*x + m3*y), y pointing down
+static const int TRANS[8][4] = {{1,0,0,1},{0,-1,1,0},{-1,0,0,-1},{0,1,-1,0},{-1,0,0,1},{1,0,0,-1},{0,1,1,0},{0,-1,-1,0}};
+static const char *TNAME[8] = {"id", "cw", "180", "ccw", "flipLR", "flipTB", "diag", "antidiag"};
 
 struct State {  // r_* arrays + width/height for one z
     Cells r[8];
@@ -553,7 +563,7 @@ struct State {  // r_* arrays + width/height for one z
 enum { N_ = 0, E_, S_, W_, NE_, SE_, SW_, NW_ };
 enum { UP = 0, DOWN = 1 };
 
-struct Find { int x, y, period; bool same; };
+struct Find { int x, y, period; bool same; string copies; };  // copies: --match-anywhere only
 struct Result {
     string text;
     bool found = false;
@@ -679,6 +689,59 @@ static void search_xy(const Config &cf, const vector<State> &states, const Task 
             for (auto &p : cf.alive) if (!V.getcell(p.x, p.y)) return false;
             return true;
         };
+        // --match-anywhere: the distinct images of [1] (imgs[0] = [1] itself), each normalized to top-left 0,0
+        struct Img { Cells c; int w, h, k; };
+        struct Copy { int x, y, i; };  // top-left of the placed image imgs[i]
+        vector<Img> imgs;
+        if (cf.anywhere) {
+            for (int k = 0; k < 8; k++) {
+                Cells c;
+                for (auto &p : P0) c.push_back({TRANS[k][0] * p.x + TRANS[k][1] * p.y, TRANS[k][2] * p.x + TRANS[k][3] * p.y});
+                c = normalize(c);
+                bool dup = false;
+                for (auto &m : imgs) if (m.c == c) dup = true;
+                if (dup) continue;
+                int w = 0, h = 0;
+                for (auto &p : c) { w = std::max(w, p.x + 1); h = std::max(h, p.y + 1); }
+                imgs.push_back({c, w, h, k});
+            }
+        }
+        // copies with a dead 1-cell border; [1] in its own place and orientation doesn't count
+        auto find_copies = [&](const Univ &V, vector<Copy> &out) {
+            out.clear();
+            Cells c = V.cells();
+            for (size_t i = 0; i < imgs.size(); i++) {
+                const Img &I = imgs[i];
+                if (c.size() < I.c.size()) continue;
+                const Cell a = I.c[0];  // anchor: first cell in row-major order, so each placement is tried once
+                for (auto &q : c) {
+                    int ox = q.x - a.x, oy = q.y - a.y;
+                    bool ok = true;
+                    for (auto &p : I.c)
+                        if (!std::binary_search(c.begin(), c.end(), Cell{p.x + ox, p.y + oy}, rowmajor)) { ok = false; break; }
+                    if (!ok) continue;
+                    if (V.count_in({ox - 1, oy - 1, I.w + 2, I.h + 2}) != (long)I.c.size()) continue;
+                    if (i == 0 && ox == B.x && oy == B.y) continue;
+                    out.push_back({ox, oy, (int)i});
+                }
+            }
+        };
+        auto has_copy = [&](const Univ &V, const Copy &cp) {  // the same copy, dead border included
+            const Img &I = imgs[cp.i];
+            if (V.count_in({cp.x - 1, cp.y - 1, I.w + 2, I.h + 2}) != (long)I.c.size()) return false;
+            for (auto &p : I.c) if (!V.getcell(p.x + cp.x, p.y + cp.y)) return false;
+            return true;
+        };
+        auto survives = [&](const Univ &V, const Copy &cp) {  // copy evolves as if alone for msurvive gens
+            const int K = cf.msurvive;
+            if (K <= 0) return true;
+            const Img &I = imgs[cp.i];
+            Univ A = V, S1;
+            S1.put(I.c, cp.x, cp.y);
+            for (int s = 0; s < K; s++) { A.step(); S1.step(); }
+            Rect W = {cp.x - K, cp.y - K, I.w + 2 * K, I.h + 2 * K};
+            return A.cells_in(W) == S1.cells_in(W);
+        };
 
         std::deque<uint64_t> snaps(200, 0);  // generation_snapshots ('' never matches a hash)
         std::deque<bool> snapvalid(200, false);
@@ -743,18 +806,22 @@ static void search_xy(const Config &cf, const vector<State> &states, const Task 
                     }
                 }
                 const vector<vector<int>> &sparks = cf.sparks[std::min((int)edge.size(), 4)];  // --sparks
-                for (auto &spark : sparks) {
+                const vector<vector<int>> &scols = cf.sparkcols[std::min((int)edge.size(), 4)];
+                for (size_t si = 0; si < sparks.size(); si++) {
+                    const vector<int> &spark = sparks[si];
                     if (U.empty()) break;
                     U.load(current_gen);
                     int x1 = 0, y1 = 0;
                     Cells sparkcells;
-                    for (int s1 : spark) {
+                    for (size_t ci = 0; ci < spark.size(); ci++) {
+                        const int s1 = spark[ci];
+                        const int sx = min_x + (si < scols.size() && !scols[si].empty() ? scols[si][ci] : -2);  // spark column
                         int sy = s1 + emin;
                         vector<Cell> sc;
                         if (mode == C1) {
-                            sc = {{min_x - 2, sy}};
+                            sc = {{sx, sy}};
                             for (auto &m : selfsyms) {   // --selfsym: images of the spark cell
-                                int X = 2 * (min_x - 2) - sc2x, Y = 2 * sy - sc2y;
+                                int X = 2 * sx - sc2x, Y = 2 * sy - sc2y;
                                 sc.push_back({(m[0] * X + m[1] * Y + sc2x) / 2, (m[2] * X + m[3] * Y + sc2y) / 2});
                             }
                         } else if (mode == C2) {
@@ -778,11 +845,14 @@ static void search_xy(const Config &cf, const vector<State> &states, const Task 
                             sc.push_back({-s1 - emin - a, -min_x + 2 - a});
                         }
                         for (auto &p : sc) { U.setcell(p.x, p.y, 1); sparkcells.push_back(p); }
-                        x1 = min_x - 5; y1 = sy;
+                        x1 = sx - 3; y1 = sy;
                     }
                     vector<uint64_t> hash_list;
                     std::deque<long> recent_pops1;
                     for (int i = 100; i < 139; i++) recent_pops1.push_back(i);
+                    Univ Vn;          // --match-anywhere: the same generations without the spark (built lazily)
+                    int vgen = -1;
+                    vector<Copy> cps;
                     for (int generation1 = 0; generation1 < cf.gens2; generation1++) {
                         U.step();
                         long p1 = U.pop();
@@ -806,6 +876,91 @@ static void search_xy(const Config &cf, const vector<State> &states, const Task 
                             if (hit) break;
                         }
                         if (!alive_ok(U)) break;
+                        if (cf.anywhere) {  // the x1,y1 cut-off is not applied: it would drop copies moving left
+                            find_copies(U, cps);
+                            if (cps.empty()) continue;
+                            if (vgen < 0) { Vn.load(current_gen); vgen = 0; }
+                            while (vgen < generation1 + 1) { Vn.step(); vgen++; }
+                            vector<Copy> keep;
+                            for (auto &cp : cps) {
+                                if (has_copy(Vn, cp)) continue;  // there without the spark too
+                                if (!survives(U, cp)) continue;
+                                keep.push_back(cp);
+                            }
+                            if (keep.empty()) continue;
+                            if (cf.max_finds && (long)res.finds.size() >= cf.max_finds) { res.skipped++; break; }
+                            int T = generation + generation1 + 1;
+                            string cl;
+                            long incopies = 0;
+                            for (auto &cp : keep) {
+                                snprintf(buf, sizeof buf, "%s(%d,%d) %s", cl.empty() ? "" : ", ", cp.x - B.x, cp.y - B.y, TNAME[imgs[cp.i].k]);
+                                cl += buf;
+                                incopies += (long)imgs[cp.i].c.size();
+                            }
+                            res.found = true;
+                            res.finds.push_back({x, y, T, false, cl});
+                            Cells withspark = current_gen;
+                            for (auto &p : sparkcells) withspark.push_back(p);
+                            std::sort(withspark.begin(), withspark.end(), rowmajor);
+                            withspark.erase(std::unique(withspark.begin(), withspark.end()), withspark.end());
+                            Cells sparkonly;
+                            for (auto &p : withspark)
+                                if (!std::binary_search(current_gen.begin(), current_gen.end(), p, rowmajor)) sparkonly.push_back(p);
+                            Cells after = U.cells();
+                            int fx0 = INT32_MAX, fy0 = INT32_MAX, fx1 = INT32_MIN, fy1 = INT32_MIN;
+                            for (const Cells *cs : std::initializer_list<const Cells *>{&P0, &withspark, &after})
+                                for (auto &p : *cs) { fx0 = std::min(fx0, p.x); fx1 = std::max(fx1, p.x); fy0 = std::min(fy0, p.y); fy1 = std::max(fy1, p.y); }
+                            Rect F = {fx0, fy0, fx1 - fx0 + 1, fy1 - fy0 + 1};
+                            // one RLE, three panels of the same frame: region | gen G with the spark | gen T
+                            const int GAP = 8, PW = F.w + GAP;
+                            Cells panels;
+                            for (auto &p : P0) panels.push_back({p.x - F.x, p.y - F.y});
+                            for (auto &p : withspark) panels.push_back({p.x - F.x + PW, p.y - F.y});
+                            for (auto &p : after) panels.push_back({p.x - F.x + 2 * PW, p.y - F.y});
+                            long other = (long)after.size() - incopies;
+                            snprintf(buf, sizeof buf, "\n#C find %zu: spark at gen %d; at gen %d (%d gens later): %zu cop%s, %s\n",
+                                     res.finds.size(), generation, T, generation1 + 1, keep.size(), keep.size() == 1 ? "y" : "ies",
+                                     other ? (std::to_string(other) + " other cell" + (other == 1 ? "" : "s")).c_str() : "nothing else");
+                            res.text += buf;
+                            res.text += "#C   copies (offset from the region, transform): " + cl + "\n";
+                            res.text += "#C   spark cells (col,row in the middle panel):";
+                            for (auto &p : sparkonly) { snprintf(buf, sizeof buf, " (%d,%d)", p.x - F.x, p.y - F.y); res.text += buf; }
+                            res.text += "\n";
+                            if (glider_deletions) {
+                                snprintf(buf, sizeof buf, "#C   %d escaping glider(s) deleted before gen %d (not in the middle panel)\n", glider_deletions, generation);
+                                res.text += buf;
+                            }
+                            snprintf(buf, sizeof buf, "#C   panels: region at gen 0 | gen %d with the spark | gen %d\n", generation, T);
+                            res.text += buf;
+                            {   // RLE with a 3*F.w + 2*GAP frame (blank margins written out), lines of at most 70 characters
+                                std::sort(panels.begin(), panels.end(), rowmajor);
+                                snprintf(buf, sizeof buf, "x = %d, y = %d, rule = %s\n", 3 * F.w + 2 * GAP, F.h, cf.rule.c_str());
+                                res.text += buf;
+                                string line;
+                                auto emit = [&](int k, char ch) {
+                                    string tok = (k > 1 ? std::to_string(k) : "") + ch;
+                                    if (line.size() + tok.size() > 70) { res.text += line + "\n"; line.clear(); }
+                                    line += tok;
+                                };
+                                int cy = 0;
+                                size_t i = 0;
+                                while (i < panels.size()) {
+                                    if (panels[i].y > cy) { emit(panels[i].y - cy, '$'); cy = panels[i].y; }
+                                    int cx = 0;
+                                    while (i < panels.size() && panels[i].y == cy) {
+                                        if (panels[i].x > cx) { emit(panels[i].x - cx, 'b'); cx = panels[i].x; }
+                                        int run = 0;
+                                        while (i < panels.size() && panels[i].y == cy && panels[i].x == cx + run) { run++; i++; }
+                                        emit(run, 'o');
+                                        cx += run;
+                                    }
+                                }
+                                emit(1, '!');
+                                res.text += line + "\n";
+                            }
+                            if (cf.stop) { stopflag = true; return; }
+                            break;
+                        }
                         if (U.getcell(x1, y1)) break;
                         int mt = box_match(U);
                         if (mt && cf.skip_unsparked) {
@@ -833,7 +988,10 @@ static void search_xy(const Config &cf, const vector<State> &states, const Task 
                             }
                             int T = generation + generation1 + 1;
                             string spk;
-                            for (size_t i = 0; i < spark.size(); i++) spk += (i ? "," : "") + std::to_string(spark[i]);
+                            for (size_t i = 0; i < spark.size(); i++) {
+                                spk += (i ? "," : "") + std::to_string(spark[i]);
+                                if (si < scols.size() && !scols[si].empty() && scols[si][i] != -2) spk += "@" + std::to_string(scols[si][i]);
+                            }
                             snprintf(buf, sizeof buf,
                                      "Found!: %d, %d, %d  [z=%d w=%d edge=%d..%d spark=(%s) after=%d match=%s T=%d -> period %d]\n",
                                      x, y, generation, z, w, emin, edge.back(), spk.c_str(), generation1 + 1,
@@ -922,7 +1080,7 @@ static void parse_sparks(const string &spec, Config &cf) {
         if (key == "*") k0 = 1, k1 = 4;
         else if (key == "1" || key == "2" || key == "3" || key == "4") k0 = k1 = key[0] - '0';
         else throw std::runtime_error("--sparks: key '" + key + "' must be 1, 2, 3, 4 (4 or more) or *");
-        vector<vector<int>> list;
+        vector<vector<int>> list, cols;
         string rest = g.substr(c + 1);
         size_t p = 0;
         while (true) {
@@ -931,23 +1089,34 @@ static void parse_sparks(const string &spec, Config &cf) {
             size_t q = rest.find_first_of(" \t\r\n", p);
             string tok = rest.substr(p, q == string::npos ? string::npos : q - p);
             p = q;
-            vector<int> spark;
+            vector<int> spark, col;
             size_t t = 0;
             while (t <= tok.size()) {
                 size_t u = tok.find(',', t);
                 if (u == string::npos) u = tok.size();
-                string num = tok.substr(t, u - t);
+                string cell = tok.substr(t, u - t), num = cell, cnum;
+                size_t at = cell.find('@');
+                if (at != string::npos) { num = cell.substr(0, at); cnum = cell.substr(at + 1); }
                 char *end = nullptr;
                 long v = strtol(num.c_str(), &end, 10);
                 if (num.empty() || *end || v < -1000 || v > 1000)
                     throw std::runtime_error("--sparks: bad row offset '" + num + "' in '" + tok + "'");
+                long c = -2;
+                if (at != string::npos) {
+                    c = strtol(cnum.c_str(), &end, 10);
+                    if (cnum.empty() || *end || c > -1 || c < -1000)
+                        throw std::runtime_error("--sparks: column in '" + cell + "' must be -1 or less (relative to the edge column)");
+                    if (c != -2) cf.sparks_2d = true;
+                }
                 spark.push_back((int)v);
+                col.push_back((int)c);
                 t = u + 1;
             }
             list.push_back(spark);
+            cols.push_back(col);
             if (q == string::npos) break;
         }
-        for (int k = k0; k <= k1; k++) cf.sparks[k] = list;
+        for (int k = k0; k <= k1; k++) { cf.sparks[k] = list; cf.sparkcols[k] = cols; }
     }
     cf.sparks_set = true;
 }
@@ -958,7 +1127,10 @@ static string sparks_text(const Config &cf) {
         out += (k > 1 ? ";" : "") + std::to_string(k) + ":";
         for (size_t s = 0; s < cf.sparks[k].size(); s++) {
             out += s ? " " : "";
-            for (size_t c = 0; c < cf.sparks[k][s].size(); c++) out += (c ? "," : "") + std::to_string(cf.sparks[k][s][c]);
+            for (size_t c = 0; c < cf.sparks[k][s].size(); c++) {
+                out += (c ? "," : "") + std::to_string(cf.sparks[k][s][c]);
+                if (!cf.sparkcols[k].empty() && cf.sparkcols[k][s][c] != -2) out += "@" + std::to_string(cf.sparkcols[k][s][c]);
+            }
         }
     }
     return out;
@@ -985,7 +1157,9 @@ static void usage(int code = 1) {
             "  --max-finds N       at most N reported finds per offset (not in the original)\n"
             "  --selfsym           C1 only: copy each spark by the pattern's own symmetries (not in the original)\n"
             "  --skip-period L     drop finds whose period is a multiple of one in L, e.g. 24 (not in the original)\n"
-            "  --sparks SPEC       spark lists per edge-run length, e.g. '1:-2,-1 0,1;*:0 0,2' (see README; not in the original)\n"
+            "  --match-anywhere    C1 only: report isolated copies of the region anywhere, in any orientation (not in the original)\n"
+            "  --match-survive K   with --match-anywhere: the copy must evolve as if alone for K gens (default 0)\n"
+            "  --sparks SPEC       spark lists per edge-run length, e.g. '1:-2,-1 0,1;*:0 0,2'; C1: ROW@COL cells, e.g. 0@-3,1 (see README; not in the original)\n"
             "  --threads N         OpenMP threads (default: all); use 1 to compare with the original\n"
             "  --trace             list every (x,y,z) actually searched\n"
             "  --quiet             no progress line on stderr\n"
@@ -1030,6 +1204,8 @@ int main(int argc, char **argv) {
         else if (o == "--skip-period") { string v = need(i); for (auto &c : v) if (c == ',') c = ' ';
             char *e = &v[0]; while (*e) { long q = strtol(e, &e, 10); if (q > 0) cf.skip_periods.push_back((int)q); while (*e == ' ') e++; } }
         else if (o == "--max-finds") cf.max_finds = atol(need(i).c_str());
+        else if (o == "--match-anywhere") cf.anywhere = true;
+        else if (o == "--match-survive") cf.msurvive = atoi(need(i).c_str());
         else if (o == "--sparks") {
             try { parse_sparks(need(i), cf); } catch (std::exception &e) { fprintf(stderr, "error: %s\n", e.what()); return 1; }
         }
@@ -1067,6 +1243,14 @@ int main(int argc, char **argv) {
     }
     if (cf.a != 0 && cf.a != 1) { fprintf(stderr, "error: --a must be 0 or 1\n"); return 1; }
     if (cf.gens < 1 || cf.gens2 < 1) { fprintf(stderr, "error: --gens and --gens2 must be at least 1\n"); return 1; }
+    if (cf.sparks_2d && cf.mode != C1) { fprintf(stderr, "error: spark cells outside column -2 (ROW@COL) need --mode C1\n"); return 1; }
+    if (cf.msurvive && !cf.anywhere) { fprintf(stderr, "error: --match-survive needs --match-anywhere\n"); return 1; }
+    if (cf.msurvive < 0) { fprintf(stderr, "error: --match-survive must be at least 0\n"); return 1; }
+    if (cf.anywhere && (cf.mode != C1 || cf.rotate || cf.skip_unsparked || !cf.skip_periods.empty())) {
+        fprintf(stderr, "error: --match-anywhere needs --mode C1 and can't be combined with --rotate, --skip-unsparked or "
+                "--skip-period (copies that also appear without the spark are always dropped)\n");
+        return 1;
+    }
 
     // width/height = bounding box of the input put at (0,0)
     int ix0 = INT32_MAX, ix1 = INT32_MIN, iy0 = INT32_MAX, iy1 = INT32_MIN;
@@ -1198,7 +1382,12 @@ int main(int argc, char **argv) {
     printf("# regionspark: rule %s, mode %s%s, x %d..%d, y %d..%d, %zu offsets, gens %d/%d\n", cf.rule.c_str(),
            mode_name(mode), cf.rotate ? " rotate" : "", sx, ex, sy, ey, tasks.size(), cf.gens, cf.gens2);
     if (cf.sparks_set) printf("# sparks: %s\n", sparks_text(cf).c_str());
-    printf("%s", to_rle(cf.input, cf.rule, "input pattern").c_str());
+    if (cf.anywhere) printf("# match-anywhere, survive %d\n", cf.msurvive);
+    {
+        string in = to_rle(cf.input, cf.rule, "input pattern");
+        if (cf.anywhere) { size_t a = in.find("#CXRLE"); in.erase(a, in.find('\n', a) + 1 - a); }  // plain RLE in this mode
+        printf("%s", in.c_str());
+    }
     fflush(stdout);
 
 #ifdef _OPENMP
@@ -1255,10 +1444,14 @@ int main(int argc, char **argv) {
         for (auto &f : results[i].finds) {
             bool hit = false;
             for (auto &q : sum)
-                if (q.first.x == f.x && q.first.y == f.y && q.first.period == f.period && q.first.same == f.same) { q.second++; hit = true; }
+                if (q.first.x == f.x && q.first.y == f.y && q.first.period == f.period && q.first.same == f.same &&
+                    q.first.copies == f.copies) { q.second++; hit = true; }
             if (!hit) sum.push_back({f, 1});
         }
     for (auto &q : sum)
+        if (!q.first.copies.empty())
+            printf("# summary: gen %d: %s (%d spark%s)\n", q.first.period, q.first.copies.c_str(), q.second, q.second == 1 ? "" : "s");
+        else
         printf("# summary: offset %d,%d period %d (%s) from %d spark configuration(s)\n", q.first.x, q.first.y,
                q.first.period, q.first.same ? "returns" : "flips/rotates", q.second);
     long nskipped = 0;

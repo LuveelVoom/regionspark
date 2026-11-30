@@ -209,3 +209,24 @@ lifeview.js. drift (github.com/LuveelVoom/drift) findings. lifeweb/vls (github.c
 - `# done:` line now ends with the elapsed time; nothing in tests/ parses it. Otherwise output
   identical to the previous build on D8 q4i offsets 9..12 x 3..6 (the known p72 find).
 - Not rerun: tests/run_cases.sh (the hour-long oracle comparison); search code untouched.
+
+## 2026-11-29 --match-anywhere (C1)
+- Finds are isolated copies of [1] (dead 1-cell border) in any of 8 orientations anywhere, not [1] in place,
+  not present at the same place and generation in the unsparked run; optional `--match-survive K` light-cone check.
+  The x1,y1 "reaction reached 3 left of the spark" break is skipped in this mode; all other pruning unchanged.
+- Default output byte-identical to d92e481 (excluding the `# done` time) on C1 B3/S023, C1 q4i --selfsym,
+  D8 q4i 9..12 x 3..6 (p72 find), C2 B3/S23 with --sparks and --skip-unsparked. `make test` oracle case identical.
+- tests/check_moved.py (mock golly, grid-rotation transforms, also checks no qualifying copy at gens 1..N-1)
+  passes on all finds: B3/S023 '.o$obo$obo$2o!' 187 (37 with survive 3), B3/S23 3o$obo$b2o! 4 (2 with
+  survive 3), q4i 8; a casim-backed copy of it passes on 347 finds in a non-isotropic MAP (B3/S23 + birth
+  on N+NE only, --allow-anisotropic). Mutated claims (transform, position, generation) are caught.
+  --threads 1 and 8 give identical output on all of these.
+- Output format of --match-anywhere finds changed (same day): one block per find (headline, copies, spark cells,
+  panels) and one 3-panel RLE wrapped at 70 characters, no #CXRLE lines; the box search's Found! bundles are
+  unchanged (oracle tests and tools/ parse them). Same find sets as the earlier format on all runs above;
+  check_moved.py rewritten for it.
+- 2-D sparks (C1 only): `--sparks` cells `ROW@COL`, COL <= -1 relative to the edge column, default -2; the x1,y1
+  cut-off is 3 left of the last cell's column. Explicit @-2 lists equal the defaults byte for byte (--trace, q4i C1,
+  3 regions); default/--sparks outputs unchanged vs d92e481 (D8, C2, C1 --selfsym). B36/S23-e7 $b2o$obo$b2o!
+  with 11 2-D sparks: 4644 box finds, all pass check_bundle.py; anywhere runs pass check_moved.py
+  (B3/S23 1, B3/S023 81, B3/S23-a5 7) and every spark cell is in a requested column.

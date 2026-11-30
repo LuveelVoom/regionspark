@@ -1,0 +1,390 @@
+== life
+#C find 1: spark at gen 1; at gen 22 (21 gens later): 1 copy, 9 other cells
+#C   copies (offset from the region, transform): (-3,-3) cw
+#C find 2: spark at gen 1; at gen 121 (120 gens later): 1 copy, 111 other cells
+#C   copies (offset from the region, transform): (0,-14) 180
+#C find 3: spark at gen 1; at gen 121 (120 gens later): 1 copy, 111 other cells
+#C   copies (offset from the region, transform): (0,14) 180
+#C find 4: spark at gen 1; at gen 22 (21 gens later): 1 copy, 9 other cells
+#C   copies (offset from the region, transform): (-3,3) ccw
+# summary: gen 22: (-3,-3) cw (1 spark)
+# summary: gen 121: (0,-14) 180 (1 spark)
+# summary: gen 121: (0,14) 180 (1 spark)
+# summary: gen 22: (-3,3) ccw (1 spark)
+== q4i
+#C find 1: spark at gen 23; at gen 33 (10 gens later): 1 copy, nothing else
+#C   copies (offset from the region, transform): (-3,1) ccw
+#C find 2: spark at gen 21; at gen 195 (174 gens later): 1 copy, 27 other cells
+#C   copies (offset from the region, transform): (-8,-19) cw
+#C find 3: spark at gen 15; at gen 76 (61 gens later): 1 copy, 25 other cells
+#C   copies (offset from the region, transform): (0,-10) antidiag
+#C find 4: spark at gen 15; at gen 76 (61 gens later): 1 copy, 25 other cells
+#C   copies (offset from the region, transform): (0,9) diag
+#C find 5: spark at gen 23; at gen 41 (18 gens later): 1 copy, nothing else
+#C   copies (offset from the region, transform): (4,-6) flipTB
+#C find 6: spark at gen 15; at gen 47 (32 gens later): 1 copy, 12 other cells
+#C   copies (offset from the region, transform): (2,-10) id
+#C find 7: spark at gen 23; at gen 33 (10 gens later): 1 copy, nothing else
+#C   copies (offset from the region, transform): (-3,-2) cw
+#C find 8: spark at gen 21; at gen 195 (174 gens later): 1 copy, 27 other cells
+#C   copies (offset from the region, transform): (-8,20) ccw
+# summary: gen 33: (-3,1) ccw (1 spark)
+# summary: gen 195: (-8,-19) cw (1 spark)
+# summary: gen 76: (0,-10) antidiag (1 spark)
+# summary: gen 76: (0,9) diag (1 spark)
+# summary: gen 41: (4,-6) flipTB (1 spark)
+# summary: gen 47: (2,-10) id (1 spark)
+# summary: gen 33: (-3,-2) cw (1 spark)
+# summary: gen 195: (-8,20) ccw (1 spark)
+== s023
+#C find 1: spark at gen 0; at gen 8 (8 gens later): 1 copy, nothing else
+#C   copies (offset from the region, transform): (-1,-1) flipLR
+#C find 2: spark at gen 7; at gen 131 (124 gens later): 1 copy, 69 other cells
+#C   copies (offset from the region, transform): (-18,-9) antidiag
+#C find 3: spark at gen 7; at gen 131 (124 gens later): 1 copy, 69 other cells
+#C   copies (offset from the region, transform): (-18,11) cw
+#C find 4: spark at gen 2; at gen 168 (166 gens later): 1 copy, 83 other cells
+#C   copies (offset from the region, transform): (-12,1) antidiag
+#C find 5: spark at gen 4; at gen 98 (94 gens later): 1 copy, 33 other cells
+#C   copies (offset from the region, transform): (1,13) antidiag
+#C find 6: spark at gen 4; at gen 98 (94 gens later): 1 copy, 33 other cells
+#C   copies (offset from the region, transform): (1,-16) cw
+#C find 7: spark at gen 7; at gen 131 (124 gens later): 1 copy, 69 other cells
+#C   copies (offset from the region, transform): (-17,-11) flipTB
+#C find 8: spark at gen 7; at gen 131 (124 gens later): 1 copy, 69 other cells
+#C   copies (offset from the region, transform): (-17,9) id
+#C find 9: spark at gen 0; at gen 28 (28 gens later): 1 copy, 30 other cells
+#C   copies (offset from the region, transform): (8,1) flipTB
+#C find 10: spark at gen 0; at gen 32 (32 gens later): 1 copy, nothing else
+#C   copies (offset from the region, transform): (-2,2) 180
+#C find 11: spark at gen 2; at gen 103 (101 gens later): 1 copy, 64 other cells
+#C   copies (offset from the region, transform): (-7,-5) flipLR
+#C find 12: spark at gen 7; at gen 131 (124 gens later): 1 copy, 69 other cells
+#C   copies (offset from the region, transform): (-16,-10) diag
+#C find 13: spark at gen 7; at gen 131 (124 gens later): 1 copy, 69 other cells
+#C   copies (offset from the region, transform): (-16,10) ccw
+#C find 14: spark at gen 3; at gen 50 (47 gens later): 1 copy, 46 other cells
+#C   copies (offset from the region, transform): (6,5) cw
+#C find 15: spark at gen 4; at gen 98 (94 gens later): 1 copy, 33 other cells
+#C   copies (offset from the region, transform): (2,15) diag
+#C find 16: spark at gen 4; at gen 98 (94 gens later): 1 copy, 33 other cells
+#C   copies (offset from the region, transform): (2,-14) ccw
+#C find 17: spark at gen 7; at gen 131 (124 gens later): 1 copy, 69 other cells
+#C   copies (offset from the region, transform): (-16,-9) flipLR
+#C find 18: spark at gen 7; at gen 131 (124 gens later): 1 copy, 69 other cells
+#C   copies (offset from the region, transform): (-16,11) 180
+#C find 19: spark at gen 0; at gen 28 (28 gens later): 1 copy, 30 other cells
+#C   copies (offset from the region, transform): (8,-1) flipTB
+#C find 20: spark at gen 0; at gen 32 (32 gens later): 1 copy, nothing else
+#C   copies (offset from the region, transform): (-2,-2) 180
+#C find 21: spark at gen 1; at gen 111 (110 gens later): 1 copy, 28 other cells
+#C   copies (offset from the region, transform): (1,-7) antidiag
+#C find 22: spark at gen 2; at gen 103 (101 gens later): 1 copy, 64 other cells
+#C   copies (offset from the region, transform): (-7,5) flipLR
+#C find 23: spark at gen 7; at gen 131 (124 gens later): 1 copy, 69 other cells
+#C   copies (offset from the region, transform): (-16,-9) cw
+#C find 24: spark at gen 7; at gen 131 (124 gens later): 1 copy, 69 other cells
+#C   copies (offset from the region, transform): (-16,11) antidiag
+#C find 25: spark at gen 3; at gen 50 (47 gens later): 1 copy, 46 other cells
+#C   copies (offset from the region, transform): (6,-6) ccw
+#C find 26: spark at gen 4; at gen 98 (94 gens later): 1 copy, 33 other cells
+#C   copies (offset from the region, transform): (2,13) cw
+#C find 27: spark at gen 4; at gen 98 (94 gens later): 1 copy, 33 other cells
+#C   copies (offset from the region, transform): (2,-16) antidiag
+#C find 28: spark at gen 7; at gen 131 (124 gens later): 1 copy, 69 other cells
+#C   copies (offset from the region, transform): (-16,-11) 180
+#C find 29: spark at gen 7; at gen 131 (124 gens later): 1 copy, 69 other cells
+#C   copies (offset from the region, transform): (-16,9) flipLR
+#C find 30: spark at gen 0; at gen 8 (8 gens later): 1 copy, nothing else
+#C   copies (offset from the region, transform): (-1,1) flipLR
+#C find 31: spark at gen 7; at gen 131 (124 gens later): 1 copy, 69 other cells
+#C   copies (offset from the region, transform): (-18,-10) ccw
+#C find 32: spark at gen 7; at gen 131 (124 gens later): 1 copy, 69 other cells
+#C   copies (offset from the region, transform): (-18,10) diag
+#C find 33: spark at gen 2; at gen 168 (166 gens later): 1 copy, 83 other cells
+#C   copies (offset from the region, transform): (-12,-2) diag
+#C find 34: spark at gen 4; at gen 98 (94 gens later): 1 copy, 33 other cells
+#C   copies (offset from the region, transform): (1,15) ccw
+#C find 35: spark at gen 4; at gen 98 (94 gens later): 1 copy, 33 other cells
+#C   copies (offset from the region, transform): (1,-14) diag
+#C find 36: spark at gen 7; at gen 131 (124 gens later): 1 copy, 69 other cells
+#C   copies (offset from the region, transform): (-17,-9) id
+#C find 37: spark at gen 7; at gen 131 (124 gens later): 1 copy, 69 other cells
+#C   copies (offset from the region, transform): (-17,11) flipTB
+# summary: gen 8: (-1,-1) flipLR (1 spark)
+# summary: gen 131: (-18,-9) antidiag (1 spark)
+# summary: gen 131: (-18,11) cw (1 spark)
+# summary: gen 168: (-12,1) antidiag (1 spark)
+# summary: gen 98: (1,13) antidiag (1 spark)
+# summary: gen 98: (1,-16) cw (1 spark)
+# summary: gen 131: (-17,-11) flipTB (1 spark)
+# summary: gen 131: (-17,9) id (1 spark)
+# summary: gen 28: (8,1) flipTB (1 spark)
+# summary: gen 32: (-2,2) 180 (1 spark)
+# summary: gen 103: (-7,-5) flipLR (1 spark)
+# summary: gen 131: (-16,-10) diag (1 spark)
+# summary: gen 131: (-16,10) ccw (1 spark)
+# summary: gen 50: (6,5) cw (1 spark)
+# summary: gen 98: (2,15) diag (1 spark)
+# summary: gen 98: (2,-14) ccw (1 spark)
+# summary: gen 131: (-16,-9) flipLR (1 spark)
+# summary: gen 131: (-16,11) 180 (1 spark)
+# summary: gen 28: (8,-1) flipTB (1 spark)
+# summary: gen 32: (-2,-2) 180 (1 spark)
+# summary: gen 111: (1,-7) antidiag (1 spark)
+# summary: gen 103: (-7,5) flipLR (1 spark)
+# summary: gen 131: (-16,-9) cw (1 spark)
+# summary: gen 131: (-16,11) antidiag (1 spark)
+# summary: gen 50: (6,-6) ccw (1 spark)
+# summary: gen 98: (2,13) cw (1 spark)
+# summary: gen 98: (2,-16) antidiag (1 spark)
+# summary: gen 131: (-16,-11) 180 (1 spark)
+# summary: gen 131: (-16,9) flipLR (1 spark)
+# summary: gen 8: (-1,1) flipLR (1 spark)
+# summary: gen 131: (-18,-10) ccw (1 spark)
+# summary: gen 131: (-18,10) diag (1 spark)
+# summary: gen 168: (-12,-2) diag (1 spark)
+# summary: gen 98: (1,15) ccw (1 spark)
+# summary: gen 98: (1,-14) diag (1 spark)
+# summary: gen 131: (-17,-9) id (1 spark)
+# summary: gen 131: (-17,11) flipTB (1 spark)
+== s023_2d
+#C find 1: spark at gen 2; at gen 79 (77 gens later): 1 copy, 71 other cells
+#C   copies (offset from the region, transform): (4,1) 180
+#C find 2: spark at gen 2; at gen 23 (21 gens later): 1 copy, 21 other cells
+#C   copies (offset from the region, transform): (-4,5) 180
+#C find 3: spark at gen 5; at gen 194 (189 gens later): 1 copy, 34 other cells
+#C   copies (offset from the region, transform): (15,17) ccw
+#C find 4: spark at gen 5; at gen 278 (273 gens later): 1 copy, 64 other cells
+#C   copies (offset from the region, transform): (2,9) id
+#C find 5: spark at gen 6; at gen 60 (54 gens later): 1 copy, 54 other cells
+#C   copies (offset from the region, transform): (2,12) id
+#C find 6: spark at gen 7; at gen 51 (44 gens later): 1 copy, 41 other cells
+#C   copies (offset from the region, transform): (-8,2) cw
+#C find 7: spark at gen 9; at gen 89 (80 gens later): 1 copy, 74 other cells
+#C   copies (offset from the region, transform): (-10,0) flipTB
+#C find 8: spark at gen 12; at gen 119 (107 gens later): 1 copy, 20 other cells
+#C   copies (offset from the region, transform): (0,-2) flipTB
+#C find 9: spark at gen 0; at gen 224 (224 gens later): 1 copy, 98 other cells
+#C   copies (offset from the region, transform): (17,-1) antidiag
+#C find 10: spark at gen 0; at gen 88 (88 gens later): 1 copy, 31 other cells
+#C   copies (offset from the region, transform): (-1,4) diag
+#C find 11: spark at gen 2; at gen 44 (42 gens later): 1 copy, 37 other cells
+#C   copies (offset from the region, transform): (0,-4) flipTB
+#C find 12: spark at gen 2; at gen 98 (96 gens later): 1 copy, 33 other cells
+#C   copies (offset from the region, transform): (1,13) antidiag
+#C find 13: spark at gen 2; at gen 79 (77 gens later): 1 copy, 71 other cells
+#C   copies (offset from the region, transform): (5,-1) cw
+#C find 14: spark at gen 3; at gen 51 (48 gens later): 2 copies, 19 other cells
+#C   copies (offset from the region, transform): (-1,-6) ccw, (-1,3) diag
+#C find 15: spark at gen 4; at gen 37 (33 gens later): 1 copy, 33 other cells
+#C   copies (offset from the region, transform): (-5,-5) ccw
+#C find 16: spark at gen 5; at gen 60 (55 gens later): 1 copy, 54 other cells
+#C   copies (offset from the region, transform): (3,10) ccw
+#C find 17: spark at gen 7; at gen 51 (44 gens later): 1 copy, 41 other cells
+#C   copies (offset from the region, transform): (-7,0) id
+#C find 18: spark at gen 9; at gen 89 (80 gens later): 1 copy, 74 other cells
+#C   copies (offset from the region, transform): (-9,-2) diag
+#C find 19: spark at gen 12; at gen 119 (107 gens later): 1 copy, 20 other cells
+#C   copies (offset from the region, transform): (1,-4) diag
+#C find 20: spark at gen 1; at gen 15 (14 gens later): 1 copy, 4 other cells
+#C   copies (offset from the region, transform): (4,0) id
+#C find 21: spark at gen 1; at gen 56 (55 gens later): 1 copy, 47 other cells
+#C   copies (offset from the region, transform): (10,2) ccw
+#C find 22: spark at gen 2; at gen 121 (119 gens later): 1 copy, 95 other cells
+#C   copies (offset from the region, transform): (7,7) ccw
+#C find 23: spark at gen 4; at gen 45 (41 gens later): 1 copy, 6 other cells
+#C   copies (offset from the region, transform): (-1,1) flipTB
+#C find 24: spark at gen 4; at gen 147 (143 gens later): 1 copy, 77 other cells
+#C   copies (offset from the region, transform): (-13,11) diag
+#C find 25: spark at gen 5; at gen 194 (189 gens later): 1 copy, 34 other cells
+#C   copies (offset from the region, transform): (17,16) cw
+#C find 26: spark at gen 5; at gen 79 (74 gens later): 1 copy, 71 other cells
+#C   copies (offset from the region, transform): (6,0) id
+#C find 27: spark at gen 5; at gen 278 (273 gens later): 1 copy, 64 other cells
+#C   copies (offset from the region, transform): (4,8) 180
+#C find 28: spark at gen 6; at gen 60 (54 gens later): 1 copy, 54 other cells
+#C   copies (offset from the region, transform): (4,11) 180
+#C find 29: spark at gen 7; at gen 51 (44 gens later): 1 copy, 41 other cells
+#C   copies (offset from the region, transform): (-6,1) ccw
+#C find 30: spark at gen 9; at gen 89 (80 gens later): 1 copy, 74 other cells
+#C   copies (offset from the region, transform): (-8,-1) flipLR
+#C find 31: spark at gen 12; at gen 119 (107 gens later): 1 copy, 20 other cells
+#C   copies (offset from the region, transform): (2,-3) flipLR
+#C find 32: spark at gen 0; at gen 79 (79 gens later): 1 copy, 71 other cells
+#C   copies (offset from the region, transform): (6,1) ccw
+#C find 33: spark at gen 3; at gen 38 (35 gens later): 1 copy, 33 other cells
+#C   copies (offset from the region, transform): (4,-3) diag
+#C find 34: spark at gen 4; at gen 79 (75 gens later): 1 copy, 71 other cells
+#C   copies (offset from the region, transform): (6,1) ccw
+#C find 35: spark at gen 4; at gen 37 (33 gens later): 1 copy, 33 other cells
+#C   copies (offset from the region, transform): (-4,-3) cw
+#C find 36: spark at gen 5; at gen 60 (55 gens later): 1 copy, 54 other cells
+#C   copies (offset from the region, transform): (4,12) cw
+#C find 37: spark at gen 7; at gen 51 (44 gens later): 1 copy, 41 other cells
+#C   copies (offset from the region, transform): (-6,2) 180
+#C find 38: spark at gen 9; at gen 89 (80 gens later): 1 copy, 74 other cells
+#C   copies (offset from the region, transform): (-8,0) antidiag
+#C find 39: spark at gen 12; at gen 119 (107 gens later): 1 copy, 20 other cells
+#C   copies (offset from the region, transform): (2,-2) antidiag
+#C find 40: spark at gen 0; at gen 79 (79 gens later): 1 copy, 71 other cells
+#C   copies (offset from the region, transform): (6,1) flipTB
+#C find 41: spark at gen 0; at gen 81 (81 gens later): 1 copy, 69 other cells
+#C   copies (offset from the region, transform): (7,3) flipLR
+#C find 42: spark at gen 4; at gen 74 (70 gens later): 1 copy, 44 other cells
+#C   copies (offset from the region, transform): (-5,1) ccw
+#C find 43: spark at gen 4; at gen 79 (75 gens later): 1 copy, 71 other cells
+#C   copies (offset from the region, transform): (6,1) flipTB
+#C find 44: spark at gen 4; at gen 45 (41 gens later): 1 copy, 6 other cells
+#C   copies (offset from the region, transform): (-1,-1) flipTB
+#C find 45: spark at gen 4; at gen 209 (205 gens later): 1 copy, 44 other cells
+#C   copies (offset from the region, transform): (10,1) ccw
+#C find 46: spark at gen 5; at gen 194 (189 gens later): 1 copy, 34 other cells
+#C   copies (offset from the region, transform): (17,17) diag
+#C find 47: spark at gen 5; at gen 278 (273 gens later): 1 copy, 64 other cells
+#C   copies (offset from the region, transform): (4,9) flipLR
+#C find 48: spark at gen 6; at gen 60 (54 gens later): 1 copy, 54 other cells
+#C   copies (offset from the region, transform): (4,12) flipLR
+#C find 49: spark at gen 7; at gen 51 (44 gens later): 1 copy, 41 other cells
+#C   copies (offset from the region, transform): (-6,2) antidiag
+#C find 50: spark at gen 9; at gen 89 (80 gens later): 1 copy, 74 other cells
+#C   copies (offset from the region, transform): (-8,0) 180
+#C find 51: spark at gen 12; at gen 119 (107 gens later): 1 copy, 20 other cells
+#C   copies (offset from the region, transform): (2,-2) 180
+#C find 52: spark at gen 0; at gen 79 (79 gens later): 1 copy, 71 other cells
+#C   copies (offset from the region, transform): (6,-2) cw
+#C find 53: spark at gen 4; at gen 79 (75 gens later): 1 copy, 71 other cells
+#C   copies (offset from the region, transform): (6,-1) antidiag
+#C find 54: spark at gen 4; at gen 37 (33 gens later): 1 copy, 33 other cells
+#C   copies (offset from the region, transform): (-4,-5) diag
+#C find 55: spark at gen 5; at gen 60 (55 gens later): 1 copy, 54 other cells
+#C   copies (offset from the region, transform): (4,10) diag
+#C find 56: spark at gen 7; at gen 51 (44 gens later): 1 copy, 41 other cells
+#C   copies (offset from the region, transform): (-6,0) flipLR
+#C find 57: spark at gen 9; at gen 89 (80 gens later): 1 copy, 74 other cells
+#C   copies (offset from the region, transform): (-8,-2) ccw
+#C find 58: spark at gen 12; at gen 119 (107 gens later): 1 copy, 20 other cells
+#C   copies (offset from the region, transform): (2,-4) ccw
+#C find 59: spark at gen 0; at gen 59 (59 gens later): 1 copy, 35 other cells
+#C   copies (offset from the region, transform): (11,1) 180
+#C find 60: spark at gen 0; at gen 9 (9 gens later): 1 copy, 2 other cells
+#C   copies (offset from the region, transform): (1,0) antidiag
+#C find 61: spark at gen 2; at gen 93 (91 gens later): 1 copy, 47 other cells
+#C   copies (offset from the region, transform): (3,9) flipLR
+#C find 62: spark at gen 2; at gen 79 (77 gens later): 1 copy, 71 other cells
+#C   copies (offset from the region, transform): (4,0) flipLR
+#C find 63: spark at gen 2; at gen 9 (7 gens later): 1 copy, 6 other cells
+#C   copies (offset from the region, transform): (1,0) antidiag
+#C find 64: spark at gen 5; at gen 194 (189 gens later): 1 copy, 34 other cells
+#C   copies (offset from the region, transform): (15,16) antidiag
+#C find 65: spark at gen 5; at gen 278 (273 gens later): 1 copy, 64 other cells
+#C   copies (offset from the region, transform): (2,8) flipTB
+#C find 66: spark at gen 6; at gen 60 (54 gens later): 1 copy, 54 other cells
+#C   copies (offset from the region, transform): (2,11) flipTB
+#C find 67: spark at gen 7; at gen 51 (44 gens later): 1 copy, 41 other cells
+#C   copies (offset from the region, transform): (-8,1) diag
+#C find 68: spark at gen 9; at gen 89 (80 gens later): 1 copy, 74 other cells
+#C   copies (offset from the region, transform): (-10,-1) id
+#C find 69: spark at gen 12; at gen 119 (107 gens later): 1 copy, 20 other cells
+#C   copies (offset from the region, transform): (0,-3) id
+#C find 70: spark at gen 0; at gen 98 (98 gens later): 1 copy, 33 other cells
+#C   copies (offset from the region, transform): (1,15) ccw
+#C find 71: spark at gen 0; at gen 79 (79 gens later): 1 copy, 71 other cells
+#C   copies (offset from the region, transform): (5,1) diag
+#C find 72: spark at gen 1; at gen 69 (68 gens later): 1 copy, 49 other cells
+#C   copies (offset from the region, transform): (-7,6) diag
+#C find 73: spark at gen 2; at gen 19 (17 gens later): 1 copy, 13 other cells
+#C   copies (offset from the region, transform): (1,-2) cw
+#C find 74: spark at gen 2; at gen 113 (111 gens later): 1 copy, 70 other cells
+#C   copies (offset from the region, transform): (11,3) flipTB
+#C find 75: spark at gen 3; at gen 51 (48 gens later): 2 copies, 19 other cells
+#C   copies (offset from the region, transform): (-1,5) cw, (-1,-4) antidiag
+#C find 76: spark at gen 4; at gen 79 (75 gens later): 1 copy, 71 other cells
+#C   copies (offset from the region, transform): (5,1) diag
+#C find 77: spark at gen 4; at gen 37 (33 gens later): 1 copy, 33 other cells
+#C   copies (offset from the region, transform): (-5,-3) antidiag
+#C find 78: spark at gen 5; at gen 60 (55 gens later): 1 copy, 54 other cells
+#C   copies (offset from the region, transform): (3,12) antidiag
+#C find 79: spark at gen 7; at gen 51 (44 gens later): 1 copy, 41 other cells
+#C   copies (offset from the region, transform): (-7,2) flipTB
+#C find 80: spark at gen 9; at gen 89 (80 gens later): 1 copy, 74 other cells
+#C   copies (offset from the region, transform): (-9,0) cw
+#C find 81: spark at gen 12; at gen 119 (107 gens later): 1 copy, 20 other cells
+#C   copies (offset from the region, transform): (1,-2) cw
+# summary: gen 79: (4,1) 180 (1 spark)
+# summary: gen 23: (-4,5) 180 (1 spark)
+# summary: gen 194: (15,17) ccw (1 spark)
+# summary: gen 278: (2,9) id (1 spark)
+# summary: gen 60: (2,12) id (1 spark)
+# summary: gen 51: (-8,2) cw (1 spark)
+# summary: gen 89: (-10,0) flipTB (1 spark)
+# summary: gen 119: (0,-2) flipTB (1 spark)
+# summary: gen 224: (17,-1) antidiag (1 spark)
+# summary: gen 88: (-1,4) diag (1 spark)
+# summary: gen 44: (0,-4) flipTB (1 spark)
+# summary: gen 98: (1,13) antidiag (1 spark)
+# summary: gen 79: (5,-1) cw (1 spark)
+# summary: gen 51: (-1,-6) ccw, (-1,3) diag (1 spark)
+# summary: gen 37: (-5,-5) ccw (1 spark)
+# summary: gen 60: (3,10) ccw (1 spark)
+# summary: gen 51: (-7,0) id (1 spark)
+# summary: gen 89: (-9,-2) diag (1 spark)
+# summary: gen 119: (1,-4) diag (1 spark)
+# summary: gen 15: (4,0) id (1 spark)
+# summary: gen 56: (10,2) ccw (1 spark)
+# summary: gen 121: (7,7) ccw (1 spark)
+# summary: gen 45: (-1,1) flipTB (1 spark)
+# summary: gen 147: (-13,11) diag (1 spark)
+# summary: gen 194: (17,16) cw (1 spark)
+# summary: gen 79: (6,0) id (1 spark)
+# summary: gen 278: (4,8) 180 (1 spark)
+# summary: gen 60: (4,11) 180 (1 spark)
+# summary: gen 51: (-6,1) ccw (1 spark)
+# summary: gen 89: (-8,-1) flipLR (1 spark)
+# summary: gen 119: (2,-3) flipLR (1 spark)
+# summary: gen 79: (6,1) ccw (2 sparks)
+# summary: gen 38: (4,-3) diag (1 spark)
+# summary: gen 37: (-4,-3) cw (1 spark)
+# summary: gen 60: (4,12) cw (1 spark)
+# summary: gen 51: (-6,2) 180 (1 spark)
+# summary: gen 89: (-8,0) antidiag (1 spark)
+# summary: gen 119: (2,-2) antidiag (1 spark)
+# summary: gen 79: (6,1) flipTB (2 sparks)
+# summary: gen 81: (7,3) flipLR (1 spark)
+# summary: gen 74: (-5,1) ccw (1 spark)
+# summary: gen 45: (-1,-1) flipTB (1 spark)
+# summary: gen 209: (10,1) ccw (1 spark)
+# summary: gen 194: (17,17) diag (1 spark)
+# summary: gen 278: (4,9) flipLR (1 spark)
+# summary: gen 60: (4,12) flipLR (1 spark)
+# summary: gen 51: (-6,2) antidiag (1 spark)
+# summary: gen 89: (-8,0) 180 (1 spark)
+# summary: gen 119: (2,-2) 180 (1 spark)
+# summary: gen 79: (6,-2) cw (1 spark)
+# summary: gen 79: (6,-1) antidiag (1 spark)
+# summary: gen 37: (-4,-5) diag (1 spark)
+# summary: gen 60: (4,10) diag (1 spark)
+# summary: gen 51: (-6,0) flipLR (1 spark)
+# summary: gen 89: (-8,-2) ccw (1 spark)
+# summary: gen 119: (2,-4) ccw (1 spark)
+# summary: gen 59: (11,1) 180 (1 spark)
+# summary: gen 9: (1,0) antidiag (2 sparks)
+# summary: gen 93: (3,9) flipLR (1 spark)
+# summary: gen 79: (4,0) flipLR (1 spark)
+# summary: gen 194: (15,16) antidiag (1 spark)
+# summary: gen 278: (2,8) flipTB (1 spark)
+# summary: gen 60: (2,11) flipTB (1 spark)
+# summary: gen 51: (-8,1) diag (1 spark)
+# summary: gen 89: (-10,-1) id (1 spark)
+# summary: gen 119: (0,-3) id (1 spark)
+# summary: gen 98: (1,15) ccw (1 spark)
+# summary: gen 79: (5,1) diag (2 sparks)
+# summary: gen 69: (-7,6) diag (1 spark)
+# summary: gen 19: (1,-2) cw (1 spark)
+# summary: gen 113: (11,3) flipTB (1 spark)
+# summary: gen 51: (-1,5) cw, (-1,-4) antidiag (1 spark)
+# summary: gen 37: (-5,-3) antidiag (1 spark)
+# summary: gen 60: (3,12) antidiag (1 spark)
+# summary: gen 51: (-7,2) flipTB (1 spark)
+# summary: gen 89: (-9,0) cw (1 spark)
+# summary: gen 119: (1,-2) cw (1 spark)

@@ -12,7 +12,7 @@ region comes back: a **partial** oscillator that needs sparkers to supply that s
 
     make            # OpenMP; on macOS it uses Homebrew g++ (brew install gcc)
     make nomp       # single-threaded, any C++17 compiler
-    make test       # rule-table test and one oracle case (~20 s; needs tests/hotdogpi_jul6.py, see Tests)
+    make test       # rule-table test, one oracle case, --match-anywhere known answers (~2 min; needs tests/hotdogpi_jul6.py, see Tests)
 
 ## Running a search
 
@@ -96,15 +96,59 @@ comma-separated list of offsets. Lengths you don't mention keep the original lis
     --sparks '*:0 0,2'               # beside every run: a single cell, or two cells with a gap
     --sparks '1:-2,-1 -1,0 0,1 1,2 -1,0,1'   # runs of 1: the original dominoes plus a 3-cell line
 
+With `--mode C1`, a cell can also be `ROW@COL`: COL is its column relative to the edge column (the
+leftmost live column), −1 or less so it never lands on the pattern; a plain `ROW` is `ROW@-2`.
+
+    --mode C1 --sparks '*:0@-1 0@-3 0,0@-3 -1@-3,0,1@-3'   # beside the edge, further out, 2x1, a T
+
 With `--sparks`, the run file's header gets a `# sparks:` line with the lists used, and each find's
 `spark=(...)` field gives the offsets of the spark that worked. Notes:
 
 - Order matters a little: a spark is skipped when its reaction at inner generations 5..8 matches a
   recent one, so earlier entries take precedence.
-- Sparks are always one column wide, 2 columns left of the edge. Another column or a 2-D spark means
-  changing `min_x - 2` in the per-mode placement code in `regionspark.cpp` (every mode has its own
-  formula for the symmetric copies) and the C1/`--selfsym` branch.
+- In the symmetric modes sparks are one column wide, 2 columns left of the edge (`@` is refused):
+  each mode has its own formula for the symmetric copies, written for that column.
+- The original's stop when the reaction reaches the cell 3 columns left of the spark uses the last
+  cell of the spark, so with `@` it moves with that cell's column.
 - `tests/run_cases.sh` compares against the original script's lists, so don't use `--sparks` there.
+
+## Copies anywhere (`--match-anywhere`)
+
+With `--mode C1`, `--match-anywhere` replaces the box check: a find is a generation at which an
+isolated copy of the region is anywhere in the pattern, in any of the 8 orientations:
+
+    ./regionspark --rule B3/S023 --pattern '.o$obo$obo$2o!' --mode C1 --match-anywhere > run.txt
+
+A copy counts when its cells are live and the cells around it (its bounding box + 1) are dead,
+except for the region in its own place and orientation, and except for copies that the run without the
+spark also has at that generation and place. `--match-survive K` also requires the copy's
+light cone to be undisturbed for K generations: run on with everything else, its bounding box + K
+must hold exactly what the copy alone gives. The first generation with a copy ends the run for that
+spark. Each find is a short block and one RLE:
+
+    #C find 4: spark at gen 7; at gen 19 (12 gens later): 2 copies, nothing else
+    #C   copies (offset from the region, transform): (-3,-3) 180, (-3,3) 180
+    #C   spark cells (col,row in the middle panel): (0,3) (0,7)
+    #C   panels: region at gen 0 | gen 7 with the spark | gen 19
+    x = 49, y = 11, rule = B3/S23-a5
+    42bo$25bo15b2o$23bobo14bo2bo$6bo12bo2bo3bo14b2o$6b2o13b2o2bo16bo$5bo2b
+    ...
+
+The three panels have the same size and are 8 columns apart. The left panel is the region in the
+orientation that was tried, the middle one is that region G generations on with the spark added,
+and the right one is the middle panel run on to the copies. A copy's offset is from the region's
+bounding-box top-left to the copy's, and its transform is one of `id`, `cw`, `180`, `ccw`
+(screen rotations, y down), `flipLR`, `flipTB`, `diag` (x and y swapped), `antidiag`; for a
+symmetric region the first name in this order that gives the copy is used. The summary at the end
+groups finds by generation and copies.
+
+Differences from the box search: `--rotate`, `--skip-unsparked` and `--skip-period` are refused,
+and the original's stop when the reaction reaches the cell 3 columns left of the spark is not
+applied (it would drop copies that move left). Every other limit and pruning rule is the same,
+including the 125-cell population limit and the shape-snapshot pruning (a spark whose reaction
+has the same shape at inner generations 5..8 as a recent one is skipped, even when it is somewhere
+else, so the same copy at another offset is reported once). `tests/check_moved.py RULE run.txt`
+re-simulates every find (Life-like and INT rules; the mock simulator has no MAP).
 
 ## Options
 
@@ -128,6 +172,8 @@ With `--sparks`, the run file's header gets a `# sparks:` line with the lists us
 | `--skip-period L` | drop finds whose period is a multiple of one in L (e.g. `24` when the region settles into a p24 by itself); can drop real partials of those periods | — |
 | `--skip-unsparked` | drop finds whose box also returns with no spark | — |
 | `--max-finds N` | at most N reported finds per offset | — |
+| `--match-anywhere` | C1 only: report copies of the region anywhere, in any orientation (see above) | — |
+| `--match-survive K` | with `--match-anywhere`: the copy's light cone must be undisturbed for K gens (default 0) | — |
 | `--sparks SPEC` | replace the spark lists (see Changing the spark list) | the `sparks = [...]` lines |
 | `--trace` | list each (x,y,z) searched and generations simulated | — |
 | `--quiet` | no progress line on stderr | — |
@@ -166,5 +212,7 @@ searches without catalysts, so here they default to off.
   `tests/cases.txt`. The original script isn't in this repo (it was posted without a license): save
   the Jul 6 2021 post's script as `tests/hotdogpi_jul6.py`. The oracle is slow (minutes per case).
 - `tests/check_bundle.py RULE run.txt`: re-simulates every find in a run file independently.
+- `tests/run_anywhere.sh`: known answers for `--match-anywhere` (four C1 runs, one with 2-D sparks; `tests/anywhere_expected.txt`)
+  and `tests/check_moved.py` on two of them; part of `make test`.
 
 Developer notes and the results of the original sessions: [DEVELOPMENT.md](DEVELOPMENT.md).
