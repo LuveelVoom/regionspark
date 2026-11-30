@@ -150,6 +150,14 @@ has the same shape at inner generations 5..8 as a recent one is skipped, even wh
 else, so the same copy at another offset is reported once). `tests/check_moved.py RULE run.txt`
 re-simulates every find (Life-like and INT rules; the mock simulator has no MAP).
 
+`tools/find_to_lifeviewer.py [--find N] [--copy K] [--once] [-o OUT] FILE|-` writes a LifeViewer file
+for one find (a run file, or a pasted find block on stdin): the spark, the copy, then the same
+reaction on each copy (spark moved like the region) until the region is back in its place and
+orientation: 2 reactions for a 180-degree turn or a mirror, 4 for a 90-degree turn. A glide or a
+translation never returns; then two reactions are shown and the shift is given. The schedule is
+re-simulated, debris included, and the outcome written into the file's comments. `--once` shows
+only the first reaction. Life-like and INT rules.
+
 ## Options
 
 | option | meaning | original script |

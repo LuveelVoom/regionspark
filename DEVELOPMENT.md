@@ -230,3 +230,8 @@ lifeview.js. drift (github.com/LuveelVoom/drift) findings. lifeweb/vls (github.c
   3 regions); default/--sparks outputs unchanged vs d92e481 (D8, C2, C1 --selfsym). B36/S23-e7 $b2o$obo$b2o!
   with 11 2-D sparks: 4644 box finds, all pass check_bundle.py; anywhere runs pass check_moved.py
   (B3/S23 1, B3/S023 81, B3/S23-a5 7) and every spark cell is in a requested column.
+- tools/find_to_lifeviewer.py: LifeViewer file repeating a --match-anywhere reaction on each copy until the region
+  returns (isometry g with g(region)=copy, k-th spark = g^k(spark), pasted at kT+G; up to 4 reactions). Checked by
+  replaying the generated files in casim (parsing RLE/PASTET/PASTE from the file): 53 finds (B3/S23, q4i, a5 plain and
+  --selfsym, B3/S023): every "back in place" claim (9, incl. 4-reaction returns) and shifted claim agrees; 43 are
+  spoiled by debris. Not opened in LifeViewer.
