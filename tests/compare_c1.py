@@ -1,4 +1,4 @@
-# Compare regionspark --mode C1 with the oracle (original script + C1 branch), orientation by orientation.
+# Compare sparkler --mode C1 with the oracle (original script + C1 branch), orientation by orientation.
 # usage: compare_c1.py RULE RLE [oracle options like gens=N gens2=N]
 import sys, os, re, subprocess
 here = os.path.dirname(os.path.abspath(__file__))
@@ -10,7 +10,7 @@ def norm(cs):
     x0 = min(x for x, y in cs); y0 = min(y for x, y in cs); return sorted((x - x0, y - y0) for x, y in cs)
 cw = lambda cs: norm([(-y, x) for x, y in cs]); ccw = lambda cs: norm([(y, -x) for x, y in cs])
 lr = lambda cs: norm([(-x, y) for x, y in cs]); tb = lambda cs: norm([(x, -y) for x, y in cs]); r180 = lambda cs: norm([(-x, -y) for x, y in cs])
-orients = [norm(P), cw(P), r180(P), ccw(P), lr(P), lr(cw(P)), tb(P), lr(ccw(P))]   # same order as regionspark C1
+orients = [norm(P), cw(P), r180(P), ccw(P), lr(P), lr(cw(P)), tb(P), lr(ccw(P))]   # same order as sparkler C1
 def to_rle(cs):
     w = max(x for x, y in cs) + 1; h = max(y for x, y in cs) + 1
     rows = [''.join('o' if (x, y) in set(map(tuple, cs)) else 'b' for x in range(w)).rstrip('b') for y in range(h)]
@@ -18,7 +18,7 @@ def to_rle(cs):
 gens = [a.split('=')[1] for a in extra if a.startswith('gens=')]; gens2 = [a.split('=')[1] for a in extra if a.startswith('gens2=')]
 popt = (['--gens', gens[0]] if gens else []) + (['--gens2', gens2[0]] if gens2 else [])
 popt += ['--selfsym'] if 'selfsym=1' in extra else []
-port = subprocess.run([os.path.join(here, '..', 'regionspark', 'regionspark'), '--rule', rule, '--pattern', rle, '--mode', 'C1', '--threads', '1', '--trace'] + popt,
+port = subprocess.run([os.path.join(here, '..', 'sparkler', 'sparkler'), '--rule', rule, '--pattern', rle, '--mode', 'C1', '--threads', '1', '--trace'] + popt,
                       capture_output=True, text=True).stdout.split('\n')
 # split port output by z
 byz = {}; cur = None

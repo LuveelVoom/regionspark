@@ -9,13 +9,13 @@ ifeq ($(shell uname),Darwin)
 endif
 CXXFLAGS ?= -O2 -std=c++17 -Wall
 
-regionspark: regionspark.cpp
+sparkler: sparkler.cpp
 	$(CXX) $(CXXFLAGS) -fopenmp -o $@ $<
 
 nomp:
-	$(CXX) $(CXXFLAGS) -o regionspark regionspark.cpp
+	$(CXX) $(CXXFLAGS) -o sparkler sparkler.cpp
 
-test: regionspark
+test: sparkler
 	python3 tests/test_rule.py
 	sh tests/run_cases.sh stop
 	sh tests/run_anywhere.sh

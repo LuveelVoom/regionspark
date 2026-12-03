@@ -12,7 +12,7 @@
 # relative to the top-left of the main RLE; PASTET EVERY P S pastes at gens S, S+P, ...
 #
 # usage: find_to_lifeviewer.py [--find N] [--copy K] [--once] [-o OUT] FILE|-
-#   FILE: a regionspark --match-anywhere run file, or just one pasted find block (- = stdin)
+#   FILE: a sparkler --match-anywhere run file, or just one pasted find block (- = stdin)
 import sys, os, re, argparse
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tests', 'mock'))
 import golly as g
@@ -138,7 +138,7 @@ span = max(max(xs) - min(xs), max(ys) - min(ys)) + 1
 zoom = max(1, min(12, int(400 / (span + 8))))
 w = max(x for x, y in R) - rx + 1; h = max(y for x, y in R) - ry + 1
 period = end
-txt = ['#C regionspark find %d in %s.' % (num, rule),
+txt = ['#C sparkler find %d in %s.' % (num, rule),
        '#C Gen %d: spark; gen %d: a %s copy at offset %d,%d from the region.' % (G, T, tname, dx, dy)]
 if second:
     more = [str(kk * T + G) for kk in range(1, len(second[1]))]

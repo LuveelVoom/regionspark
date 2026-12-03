@@ -1,4 +1,4 @@
-// regionspark.cpp -- Golly-free port of hotdogPi's one-spark oscillator search
+// sparkler.cpp -- Golly-free port of hotdogPi's one-spark oscillator search
 // (ConwayLife.com forum, "Golly scripts" page 12, post of July 6th 2021).
 //
 // Works in any isotropic non-totalistic (Hensel) rule without B0, and in MAP
@@ -20,7 +20,7 @@
 // Coordinates are Golly's: x to the right, y downwards.  Rule index layout is
 // MAP/Golly's: NW=256 N=128 NE=64 W=32 C=16 E=8 SW=4 S=2 SE=1.
 //
-// Build:  g++ -O2 -std=c++17 -fopenmp -o regionspark regionspark.cpp
+// Build:  g++ -O2 -std=c++17 -fopenmp -o sparkler sparkler.cpp
 
 #include <algorithm>
 #include <array>
@@ -1138,7 +1138,7 @@ static string sparks_text(const Config &cf) {
 
 static void usage(int code = 1) {
     fprintf(code ? stderr : stdout,
-            "usage: regionspark --pattern RLE [options]\n"
+            "usage: sparkler --pattern RLE [options]\n"
             "  --rule R            Hensel rule, e.g. B3/S23-q4i, or MAP... (default B3/S23)\n"
             "  --pattern RLE       pattern RLE (header line optional); or --pattern-file F\n"
             "  --mode M            C2 C4 D4 X4 D8, or C1 (single copy, single spark; not in the original) (default C2)\n"
@@ -1379,7 +1379,7 @@ int main(int argc, char **argv) {
             }
     }
 
-    printf("# regionspark: rule %s, mode %s%s, x %d..%d, y %d..%d, %zu offsets, gens %d/%d\n", cf.rule.c_str(),
+    printf("# sparkler: rule %s, mode %s%s, x %d..%d, y %d..%d, %zu offsets, gens %d/%d\n", cf.rule.c_str(),
            mode_name(mode), cf.rotate ? " rotate" : "", sx, ex, sy, ey, tasks.size(), cf.gens, cf.gens2);
     if (cf.sparks_set) printf("# sparks: %s\n", sparks_text(cf).c_str());
     if (cf.anywhere) printf("# match-anywhere, survive %d\n", cf.msurvive);

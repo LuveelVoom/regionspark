@@ -1,7 +1,7 @@
-# regionspark: notes for developers
+# sparkler: notes for developers
 
-Built in a claude.ai session (2026-11-02..04) as the program `onespark`, renamed to `regionspark`; run files
-made before the rename still say `# onespark:` (nothing parses it). Those run files, bundles and LifeViewer
+Built in a claude.ai session (2026-11-02..04) as the program `onespark`, renamed to `regionspark`, then (2026-12-02) `sparkler`; run files
+made before the rename still say `# onespark:` or `# regionspark:` (nothing parses it). Those run files, bundles and LifeViewer
 files are in the local `../results/` folder, not in this repo; `../results/...` paths below refer to it.
 
 ## Goal
@@ -12,7 +12,7 @@ files are in the local `../results/` folder, not in this repo; `../results/...` 
 ## Conventions (state these at every program boundary)
 - Coordinates: Golly's, x right, y down. RLE `#CXRLE Pos=x,y` = absolute top-left cell.
 - Rule index layout: Golly/MAP, row-major from NW, weights NW=256 N=128 NE=64 W=32 C=16 E=8 SW=4 S=2 SE=1.
-  In `regionspark.cpp` the stepper uses RULE2 = same table with each row triple bit-reversed (bit0 = west).
+  In `sparkler.cpp` the stepper uses RULE2 = same table with each row triple bit-reversed (bit0 = west).
 - Hensel representatives copied from Golly `gollybase/liferules.cpp` (letters "ceaiknjqrytwz";
   5-7 neighbours = complement (xor 0x1ef) of 3-1). '-' = all letters of that count except those listed.
 - Golly semantics reproduced (read from Golly source, gui-wx): `g.hash(rect)` is relative to rect
@@ -22,9 +22,9 @@ files are in the local `../results/` folder, not in this repo; `../results/...` 
 - RLE output: pattern data has NO whitespace (one line); whitespace only in comments (user rule).
 
 ## Build / run
-    g++ -O2 -std=c++17 -fopenmp -o regionspark regionspark.cpp
-    ./regionspark --rule B3/S23-q4i --pattern '2b3o$bo3bo$5bo$o2b2o$b2o!' --mode D8
-See `regionspark/README.md` for every option and how it maps to the script's lines.
+    g++ -O2 -std=c++17 -fopenmp -o sparkler sparkler.cpp
+    ./sparkler --rule B3/S23-q4i --pattern '2b3o$bo3bo$5bo$o2b2o$b2o!' --mode D8
+See `sparkler/README.md` for every option and how it maps to the script's lines.
 
 ## Verification status (measured / verified unless marked)
 - Oracle = the original script, run verbatim except configuration lines (`tests/run_oracle.py`)
@@ -102,8 +102,8 @@ See `regionspark/README.md` for every option and how it maps to the script's lin
 - vls -s D2-/D2v implementation reassigns a local `grid` variable: looks broken, not used.
 
 ## Later sessions (2026-11-04)
-### Pipeline (tools/pipeline.sh DIR PREFIX LIBRARY [RULE], env REGIONSPARK_ARGS)
-regionspark all modes (mirror + rotate) -> summarize.py (independent re-simulation of every bundle,
+### Pipeline (tools/pipeline.sh DIR PREFIX LIBRARY [RULE], env SPARKLER_ARGS)
+sparkler all modes (mirror + rotate) -> summarize.py (independent re-simulation of every bundle,
 debris count) -> clean_bundles.py -> make_lifeviewer.py -> divisor_report.py -> fit_sparkers.py
 (period-filtered and --all-divisors). clean_bundles.py sorts finds into:
 - clean/  : box returns, nothing outside;
@@ -133,7 +133,7 @@ o$3o$bo2$7bo$6b3o$8bo!
   two copies of bo$3o$2bo! (each dies alone); not in the user collection or drift findings
   (all phases/orientations compared); whether known elsewhere: unknown.
 - B36/S23-e7, $b2o$obo$b2o!: the region settles into a p24 oscillator by itself, so every spark
-  "returns" at p24 or a multiple (345884 such finds in C2 before it was stopped). regionspark now has
+  "returns" at p24 or a multiple (345884 such finds in C2 before it was stopped). sparkler now has
   --skip-period 24 (drops periods that are multiples of 24; opt-in, can drop real p48/p72 partials).
 - The top-10 SUMMARY said "none of that period" for obj8 C4 p60; drift's list does have a p60.
   Both p60s (drift 236 cells, collection 238 cells) were tried: 57088 placements, 0.
@@ -147,7 +147,7 @@ o$3o$bo2$7bo$6b3o$8bo!
   4 active 21-cell pieces. Both return once only. See ../results/out/spark_free_with_debris.txt.
 - rank_viability.py: ranks clean partials (viable sparker periods, library coverage, spark cells/
   groups, clearance, period). ../results/out/viability_ranking_*.txt. Clearance is weakly discriminating.
-### regionspark options added (all off by default; default output re-checked identical on D8/C4)
+### sparkler options added (all off by default; default output re-checked identical on D8/C4)
 --skip-period L, --skip-unsparked, --max-finds N.
 ### Other scripts
 combine_regions.py (all regions into one RLE per rule, duplicates merged). make_package.py (wrote the
@@ -159,7 +159,7 @@ single-file package; kept in ../results/notes/).
   soups settled; 386 precursors seen >= 20 times). Top 7 used (user: big drop after #7, 1160 -> 538):
   2o$o2bo$obo! (6207), b2o$2o$bo! (5459), 2bo$bobo$2ob2o! (4121), 3o$o2bo$ob2o! (1910),
   3bo$bobo$o$2o! (1856), 3bo$o2bo$o2bo$bo! (1359), bo$o$o3bo$b3o! (1160).
-- regionspark C2 and C4 only (mirror + rotate; object 1 also has D4/D4 rot/X4 from before the switch),
+- sparkler C2 and C4 only (mirror + rotate; object 1 also has D4/D4 rot/X4 from before the switch),
   --gens 167 --gens2 667 (one third of the defaults), --max-finds 200. No sparker fitting (user:
   not for other rules).
 - 106 finds (all verified): 12 clean (10 distinct; C4 rotate duplicates C4), 94 debris, no natural

@@ -1,4 +1,4 @@
-# Rank regionspark partials by how promising they are to complete.
+# Rank sparkler partials by how promising they are to complete.
 # For each bundle: viable sparker periods (bodiless test), library oscillators of those periods,
 # number of spark cells/groups, clearance (closest the pattern comes to any spark cell, Chebyshev,
 # over the cycle excluding the 2 gens before the spark), period, debris.

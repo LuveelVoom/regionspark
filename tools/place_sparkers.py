@@ -1,4 +1,4 @@
-# Try to complete a regionspark partial with copies of a known sparker.
+# Try to complete a sparkler partial with copies of a known sparker.
 # usage: python3 place_sparkers.py RULE BUNDLE_FILE SPARKER_RLE [extra-shift]
 # For a representative spark cell and each of the 8 orientations of the sparker,
 # copies are placed by the symmetries of the starting pattern, phased so each spark

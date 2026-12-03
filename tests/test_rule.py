@@ -1,5 +1,5 @@
 import os, subprocess
-B=os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "regionspark")
+B=os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "sparkler")
 def tab(r): return subprocess.run([B,"--dump-rule",r],capture_output=True,text=True).stdout.strip()
 def grid(x): return [[(x>>(8-(3*r+c)))&1 for c in range(3)] for r in range(3)]
 def ungrid(g): return sum(g[r][c]<<(8-(3*r+c)) for r in range(3) for c in range(3))

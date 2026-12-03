@@ -1,4 +1,4 @@
-# Complete regionspark partials with known oscillators used as sparkers.
+# Complete sparkler partials with known oscillators used as sparkers.
 # usage: place_osc.py RULE OSC_FILE PERIODS BUNDLE...   (PERIODS like 3,6 or "auto")
 # For each oscillator of an allowed period, orientation and phase, the oscillator is placed so
 # that its cells at the spark generation cover one spark group; copies go wherever the

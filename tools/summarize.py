@@ -1,4 +1,4 @@
-# Summarize all regionspark runs: one line per distinct (object, mode, offset, period),
+# Summarize all sparkler runs: one line per distinct (object, mode, offset, period),
 # with debris count, verified flag (independent re-simulation of the bundle).
 import sys, os, re, glob, subprocess
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tests', 'mock'))

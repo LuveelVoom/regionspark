@@ -1,4 +1,4 @@
-# Automatic sparker fitting for regionspark partials.
+# Automatic sparker fitting for sparkler partials.
 # 1. Extract oscillators from one or more collection RLEs (and/or drift-style oscillator lists).
 # 2. For each find bundle, compute which sparker periods could work (spark repeated every p gens
 #    with no sparker body keeps the cycle exact).

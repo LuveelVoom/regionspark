@@ -1,10 +1,10 @@
 #!/bin/bash
 # Full pipeline for a list of patterns (one RLE body per line in patterns.txt, run in DIR):
-# regionspark (all modes, mirror + rotate) -> independent check + summary -> clean bundles ->
+# sparkler (all modes, mirror + rotate) -> independent check + summary -> clean bundles ->
 # LifeViewer files -> sparker fitting (period-filtered and all divisors).
-# usage: pipeline.sh DIR PREFIX OSC_LIBRARY [RULE]   env: REGIONSPARK_ARGS, MODES (default "C2 C4 D4 X4 D8"), THREADS (default 2)
-T=$(cd "$(dirname "$0")" && pwd); BIN="$T/../regionspark"
-[ -x "$BIN" ] || { echo "build regionspark first (make)"; exit 1; }
+# usage: pipeline.sh DIR PREFIX OSC_LIBRARY [RULE]   env: SPARKLER_ARGS, MODES (default "C2 C4 D4 X4 D8"), THREADS (default 2)
+T=$(cd "$(dirname "$0")" && pwd); BIN="$T/../sparkler"
+[ -x "$BIN" ] || { echo "build sparkler first (make)"; exit 1; }
 DIR=$1; PREFIX=$2; LIB=$3; RULE=${4:-B3/S23-q4i}
 export RULE
 cd "$DIR" || exit 1; mkdir -p runs lv
@@ -13,7 +13,7 @@ while read -r p; do
   n=$((n+1))
   for m in ${MODES:-C2 C4 D4 X4 D8}; do for r in "" "--rotate"; do f=runs/obj${n}_${m}${r:+_rot}.txt
     if [ -f $f ] && grep -q "^# done" $f; then echo "obj$n $m${r:+ rot}: kept earlier run"; continue; fi
-    "$BIN" --rule $RULE --pattern "$p" --mode $m $r --threads ${THREADS:-2} $REGIONSPARK_ARGS > $f 2>/dev/null
+    "$BIN" --rule $RULE --pattern "$p" --mode $m $r --threads ${THREADS:-2} $SPARKLER_ARGS > $f 2>/dev/null
     echo "obj$n $m${r:+ rot}: $(grep -c '^Found' $f) finds, $(grep -c '# summary' $f) distinct"; done; done
 done < patterns.txt
 python3 "$T/summarize.py" > summary_raw.txt; head -1 summary_raw.txt

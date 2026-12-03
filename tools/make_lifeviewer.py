@@ -1,4 +1,4 @@
-# Turn regionspark find bundles into LifeViewer RLEs with timed sparks (PASTET), pauses and a stop.
+# Turn sparkler find bundles into LifeViewer RLEs with timed sparks (PASTET), pauses and a stop.
 # LifeViewer semantics used (read from github.com/rowett/lifeviewer source):
 #  * PASTE x y is relative to the top-left of the main RLE body (no XOFFSET used);
 #  * PASTET EVERY P S pastes at gens S, S+P, ...; the paste is applied right after that
@@ -102,7 +102,7 @@ for i, l in enumerate(L):
     span = max(max(x for x, y in allc) - min(x for x, y in allc), max(y for x, y in allc) - min(y for x, y in allc)) + 1
     zoom = max(1, min(12, int(400 / (span + 8))))
     desc = [
-        '#C One-spark oscillator partial in %s, found by regionspark (port of hotdogPi\'s script).' % rule,
+        '#C One-spark oscillator partial in %s, found by sparkler (port of hotdogPi\'s script).' % rule,
         '#C Mode %s, offset (%d,%d). Sparks are pasted automatically at generation %d%s,' % (mode, X, Y, G,
             ' (%s sparks at %d)' % ('rotated' if kind == 'rotated' else 'mirror-image', G + T) if kind != 'same' else ''),
         '#C then every %d generations; playback pauses 2 s at each spark and at each return' % P,

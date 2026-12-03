@@ -3,11 +3,11 @@
 # tests/anywhere_expected.txt, and tests/check_moved.py must pass on the two smaller runs.
 # usage: sh tests/run_anywhere.sh [--update]   (run from the repo root)
 cd "$(dirname "$0")/.." || exit 1
-[ -x ./regionspark ] || { echo "build it first: make"; exit 1; }
+[ -x ./sparkler ] || { echo "build it first: make"; exit 1; }
 T=$(mktemp -d); fail=0
 run() {  # name rule rle [args]
     n=$1; r=$2; p=$3; shift 3
-    ./regionspark --rule "$r" --pattern "$p" --mode C1 --match-anywhere --quiet "$@" > "$T/$n.txt"
+    ./sparkler --rule "$r" --pattern "$p" --mode C1 --match-anywhere --quiet "$@" > "$T/$n.txt"
     echo "== $n"; grep -E '^(#C find|#C   copies|# summary)' "$T/$n.txt"
 }
 {

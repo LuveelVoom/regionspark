@@ -1,4 +1,4 @@
-# Build a VLS input file: find a catalyst/sparker beside a regionspark partial.
+# Build a VLS input file: find a catalyst/sparker beside a sparkler partial.
 # Window [x0,x1]x[y0,y1] (absolute coords of the find). Cells with x <= catx are the
 # catalyst zone (unknown); all other cells follow the known cycle H(t) exactly; the
 # outer ring of the pattern zone (right/top/bottom edges) is dont_care so the

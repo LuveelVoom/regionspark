@@ -1,4 +1,4 @@
-# regionspark
+# sparkler
 
 A standalone C++17 port of hotdogPi's one-spark oscillator search (ConwayLife.com forum, "Golly
 scripts" page 12, post of July 6th 2021), for any INT (Hensel) rule without B0. MAP rules are accepted
@@ -16,7 +16,7 @@ region comes back: a **partial** oscillator that needs sparkers to supply that s
 
 ## Running a search
 
-    ./regionspark --rule B3/S23-q4i --pattern '2b3o$bo3bo$5bo$o2b2o$b2o!' --mode D8 > run.txt
+    ./sparkler --rule B3/S23-q4i --pattern '2b3o$bo3bo$5bo$o2b2o$b2o!' --mode D8 > run.txt
 
 - `--pattern` is the region to restore (RLE body, header optional), or `--pattern-file F`.
 - `--mode` picks the symmetry: `C2` (default), `C4`, `D4`, `X4` (diagonal D4), `D8`, or `C1` (one copy).
@@ -66,7 +66,7 @@ LifeViewer file (`lv/`) that replays it with the spark pasted in every period. T
 must keep the cycle exact), and `fit_sparkers.py` tries every oscillator of a viable period in the
 library as the sparker, in all orientations and phases. The library is one or more files, comma
 separated: collection RLEs (oscillators are extracted from them) or drift `findings` oscillator lists. `MODES="C2 C4"` limits
-the modes; `REGIONSPARK_ARGS` passes options to each run.
+the modes; `SPARKLER_ARGS` passes options to each run.
 
 Other tools: `rank_viability.py` (ranks clean finds by viable periods and library coverage),
 `make_vls_catalyst.py` (a vls catalyst-search input for one find), `combine_regions.py`,
@@ -117,7 +117,7 @@ With `--sparks`, the run file's header gets a `# sparks:` line with the lists us
 With `--mode C1`, `--match-anywhere` replaces the box check: a find is a generation at which an
 isolated copy of the region is anywhere in the pattern, in any of the 8 orientations:
 
-    ./regionspark --rule B3/S023 --pattern '.o$obo$obo$2o!' --mode C1 --match-anywhere > run.txt
+    ./sparkler --rule B3/S023 --pattern '.o$obo$obo$2o!' --mode C1 --match-anywhere > run.txt
 
 A copy counts when its cells are live and the cells around it (its bounding box + 1) are dead,
 except for the region in its own place and orientation, and except for copies that the run without the
@@ -216,7 +216,7 @@ searches without catalysts, so here they default to off.
 - `tests/test_rule.py`: rule-table structure (letters partition each count, complements, `-`, B0 rejected).
 - `tests/run_cases.sh [NAME...]`: runs hotdogPi's original script against a mock `golly` module
   (`tests/mock/golly.py`, its own simulator, semantics from Golly's source) and compares every visited
-  offset, generation count and find with `regionspark --trace --threads 1` on the cases in
+  offset, generation count and find with `sparkler --trace --threads 1` on the cases in
   `tests/cases.txt`. The original script isn't in this repo (it was posted without a license): save
   the Jul 6 2021 post's script as `tests/hotdogpi_jul6.py`. The oracle is slow (minutes per case).
 - `tests/check_bundle.py RULE run.txt`: re-simulates every find in a run file independently.

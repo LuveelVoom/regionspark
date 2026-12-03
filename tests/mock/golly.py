@@ -1,6 +1,6 @@
 # Minimal mock of Golly's Python API, enough to run hotdogPi's one-spark script.
 # Semantics follow Golly's source (gui-wx/wxscript.cpp, wxselect.cpp, gollybase/liferules.cpp).
-# Independent of regionspark.cpp: own rule code (geometric orbits) and set-based simulation.
+# Independent of sparkler.cpp: own rule code (geometric orbits) and set-based simulation.
 import os, sys
 
 _REP = {1: [1, 2], 2: [5, 10, 3, 40, 33, 68], 3: [69, 42, 11, 7, 98, 13, 14, 70, 41, 97],
