@@ -388,3 +388,70 @@
 # summary: gen 51: (-7,2) flipTB (1 spark)
 # summary: gen 89: (-9,0) cw (1 spark)
 # summary: gen 119: (1,-2) cw (1 spark)
+== b2n_c3
+#C find 1: spark at gen 0; at gen 12 (12 gens later): 1 copy, nothing else
+#C   copies (offset from the region, transform): (5,0) 180
+#C find 2: spark at gen 0; at gen 12 (12 gens later): 2 copies, nothing else
+#C   copies (offset from the region, transform): (-3,0) id, (5,0) 180
+#C find 3: spark at gen 13; at gen 48 (35 gens later): 1 copy, nothing else
+#C   copies (offset from the region, transform): (5,1) cw
+#C find 4: spark at gen 13; at gen 48 (35 gens later): 1 copy, nothing else
+#C   copies (offset from the region, transform): (5,0) ccw
+#C find 5: spark at gen 17; at gen 58 (41 gens later): 1 copy, 3 other cells
+#C   copies (offset from the region, transform): (-3,-3) cw
+#C find 6: spark at gen 17; at gen 58 (41 gens later): 1 copy, 3 other cells
+#C   copies (offset from the region, transform): (-3,4) ccw
+#C find 7: spark at gen 22; at gen 195 (173 gens later): 2 copies, nothing else
+#C   copies (offset from the region, transform): (5,-6) id, (5,6) id
+#C find 8: spark at gen 37; at gen 62 (25 gens later): 1 copy, nothing else
+#C   copies (offset from the region, transform): (4,0) id
+#C find 9: spark at gen 5; at gen 29 (24 gens later): 1 copy, 24 other cells
+#C   copies (offset from the region, transform): (3,6) 180
+#C find 10: spark at gen 7; at gen 37 (30 gens later): 1 copy, 4 other cells
+#C   copies (offset from the region, transform): (-5,7) 180
+#C find 11: spark at gen 27; at gen 89 (62 gens later): 1 copy, 16 other cells
+#C   copies (offset from the region, transform): (-3,12) 180
+#C find 12: spark at gen 29; at gen 53 (24 gens later): 1 copy, nothing else
+#C   copies (offset from the region, transform): (-1,9) 180
+#C find 13: spark at gen 33; at gen 52 (19 gens later): 1 copy, 11 other cells
+#C   copies (offset from the region, transform): (-6,6) ccw
+#C find 14: spark at gen 34; at gen 48 (14 gens later): 1 copy, 3 other cells
+#C   copies (offset from the region, transform): (-6,7) ccw
+#C find 15: spark at gen 44; at gen 66 (22 gens later): 1 copy, nothing else
+#C   copies (offset from the region, transform): (-2,7) ccw
+#C find 16: spark at gen 37; at gen 62 (25 gens later): 1 copy, nothing else
+#C   copies (offset from the region, transform): (-11,0) 180
+#C find 17: spark at gen 7; at gen 37 (30 gens later): 1 copy, 4 other cells
+#C   copies (offset from the region, transform): (-5,-7) 180
+#C find 18: spark at gen 27; at gen 89 (62 gens later): 1 copy, 16 other cells
+#C   copies (offset from the region, transform): (-3,-12) 180
+#C find 19: spark at gen 29; at gen 53 (24 gens later): 1 copy, nothing else
+#C   copies (offset from the region, transform): (-1,-9) 180
+#C find 20: spark at gen 33; at gen 52 (19 gens later): 1 copy, 11 other cells
+#C   copies (offset from the region, transform): (-6,-7) cw
+#C find 21: spark at gen 34; at gen 48 (14 gens later): 1 copy, 3 other cells
+#C   copies (offset from the region, transform): (-6,-8) cw
+#C find 22: spark at gen 44; at gen 66 (22 gens later): 1 copy, nothing else
+#C   copies (offset from the region, transform): (-2,-8) cw
+# summary: gen 12: (5,0) 180 (1 spark)
+# summary: gen 12: (-3,0) id, (5,0) 180 (1 spark)
+# summary: gen 48: (5,1) cw (1 spark)
+# summary: gen 48: (5,0) ccw (1 spark)
+# summary: gen 58: (-3,-3) cw (1 spark)
+# summary: gen 58: (-3,4) ccw (1 spark)
+# summary: gen 195: (5,-6) id, (5,6) id (1 spark)
+# summary: gen 62: (4,0) id (1 spark)
+# summary: gen 29: (3,6) 180 (1 spark)
+# summary: gen 37: (-5,7) 180 (1 spark)
+# summary: gen 89: (-3,12) 180 (1 spark)
+# summary: gen 53: (-1,9) 180 (1 spark)
+# summary: gen 52: (-6,6) ccw (1 spark)
+# summary: gen 48: (-6,7) ccw (1 spark)
+# summary: gen 66: (-2,7) ccw (1 spark)
+# summary: gen 62: (-11,0) 180 (1 spark)
+# summary: gen 37: (-5,-7) 180 (1 spark)
+# summary: gen 89: (-3,-12) 180 (1 spark)
+# summary: gen 53: (-1,-9) 180 (1 spark)
+# summary: gen 52: (-6,-7) cw (1 spark)
+# summary: gen 48: (-6,-8) cw (1 spark)
+# summary: gen 66: (-2,-8) cw (1 spark)

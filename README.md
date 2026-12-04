@@ -123,8 +123,11 @@ A copy counts when its cells are live and the cells around it (its bounding box 
 except for the region in its own place and orientation, and except for copies that the run without the
 spark also has at that generation and place. `--match-survive K` also requires the copy's
 light cone to be undisturbed for K generations: run on with everything else, its bounding box + K
-must hold exactly what the copy alone gives. The first generation with a copy ends the run for that
-spark. Each find is a short block and one RLE:
+must hold exactly what the copy alone gives. `--match-clearance D` (default 1, the dead border) drops
+copies with junk nearby: the copy's bounding box + D may hold only cells of isolated copies of the
+region (other copies, and the region in its own place, are not junk). The first generation with a
+copy that passes every test ends the run for that spark; a copy that fails one doesn't, so a run
+with a filter can report a later generation instead. Each find is a short block and one RLE:
 
     #C find 4: spark at gen 7; at gen 19 (12 gens later): 2 copies, nothing else
     #C   copies (offset from the region, transform): (-3,-3) 180, (-3,3) 180
@@ -148,7 +151,13 @@ applied (it would drop copies that move left). Every other limit and pruning rul
 including the 125-cell population limit and the shape-snapshot pruning (a spark whose reaction
 has the same shape at inner generations 5..8 as a recent one is skipped, even when it is somewhere
 else, so the same copy at another offset is reported once). `tests/check_moved.py RULE run.txt`
-re-simulates every find (Life-like and INT rules; the mock simulator has no MAP).
+re-simulates every find, survive and clearance included (Life-like and INT rules; the mock simulator has no MAP).
+
+`tools/compile_finds.py [options] RUN.txt [...] [-o OUT.rle]` puts the finds of one or more run files
+(same rule) into one RLE, a grid in file and find order, with a `#C` line per find giving its place
+and headline. `--panels 2` keeps only the middle panel (default `123`), `--cols N` and `--gap G` set
+the layout, `--max-other N`, `--min-gens N` and `--max-gens N` filter, and `--unique` drops a find
+whose middle panel is a rotation, reflection or translation of an earlier one's.
 
 `tools/find_to_lifeviewer.py [--find N] [--copy K] [--once] [-o OUT] FILE|-` writes a LifeViewer file
 for one find (a run file, or a pasted find block on stdin): the spark, the copy, then the same
@@ -182,6 +191,7 @@ only the first reaction. Life-like and INT rules.
 | `--max-finds N` | at most N reported finds per offset | — |
 | `--match-anywhere` | C1 only: report copies of the region anywhere, in any orientation (see above) | — |
 | `--match-survive K` | with `--match-anywhere`: the copy's light cone must be undisturbed for K gens (default 0) | — |
+| `--match-clearance D` | with `--match-anywhere`: nothing but copies within D cells of the copy's bounding box (default 1) | — |
 | `--sparks SPEC` | replace the spark lists (see Changing the spark list) | the `sparks = [...]` lines |
 | `--trace` | list each (x,y,z) searched and generations simulated | — |
 | `--quiet` | no progress line on stderr | — |
@@ -220,7 +230,7 @@ searches without catalysts, so here they default to off.
   `tests/cases.txt`. The original script isn't in this repo (it was posted without a license): save
   the Jul 6 2021 post's script as `tests/hotdogpi_jul6.py`. The oracle is slow (minutes per case).
 - `tests/check_bundle.py RULE run.txt`: re-simulates every find in a run file independently.
-- `tests/run_anywhere.sh`: known answers for `--match-anywhere` (four C1 runs, one with 2-D sparks; `tests/anywhere_expected.txt`)
-  and `tests/check_moved.py` on two of them; part of `make test`.
+- `tests/run_anywhere.sh`: known answers for `--match-anywhere` (five C1 runs, one with 2-D sparks, one with `--match-clearance 3`
+  on B2n3/S23-q; `tests/anywhere_expected.txt`) and `tests/check_moved.py` on three of them; part of `make test`.
 
 Developer notes and the results of the original sessions: [DEVELOPMENT.md](DEVELOPMENT.md).

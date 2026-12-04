@@ -235,3 +235,15 @@ lifeview.js. drift (github.com/LuveelVoom/drift) findings. lifeweb/vls (github.c
   replaying the generated files in casim (parsing RLE/PASTET/PASTE from the file): 53 finds (B3/S23, q4i, a5 plain and
   --selfsym, B3/S023): every "back in place" claim (9, incl. 4-reaction returns) and shifted claim agrees; 43 are
   spoiled by debris. Not opened in LifeViewer.
+
+## 2026-12-03 --match-clearance, tools/compile_finds.py; GitHub repo renamed regionspark -> sparkler
+- `--match-clearance D` (default 1 = old behaviour): bounding box + D holds only cells of isolated copies (any found
+  copy, also ones dropped as unsparked, and the region in place, are not junk). Header line now ends `, clearance D`.
+  A copy that fails it doesn't end the spark's run, so later generations can be reported instead.
+- Default output unchanged: the four old known-answer runs identical. check_moved.py now checks clearance (own
+  isolated-copy search); passes on B3/S23, q4i and B2n3/S23-q 2b2o$o2bo$2o$o2bo$2b2o! at D = 2, 3, 5 (33/22/17 finds
+  for the B2n3 one). Relabelling a D=2 run as D=5: 16 of its 33 finds fail (caught). New known-answer case b2n_c3.
+- compile_finds.py: placement checked by re-extracting every find from the output (33 finds, panels 123 and 23,
+  no stray cells); output parses in casim. --unique compares the middle panel up to the 8 symmetries.
+- Not tested: --match-clearance with MAP rules, with --selfsym, or with --threads > 1 vs 1 (filter is per spark, so
+  thread count shouldn't matter).

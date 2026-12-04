@@ -549,6 +549,7 @@ struct Config {
     bool trace = false;  // print every (x,y) visited, like g.show
     bool anywhere = false;  // C1 --match-anywhere: report isolated copies of [1] in any orientation, anywhere
     int msurvive = 0;       // --match-survive K: the copy's K-generation light cone must be undisturbed
+    int mclear = 1;         // --match-clearance D: no cells but copies within D of the copy's bounding box
 };
 
 // --match-anywhere transforms of [1]: (x, y) -> (m0*x + m1*y, m2*x + m3*y), y pointing down
@@ -742,6 +743,20 @@ static void search_xy(const Config &cf, const vector<State> &states, const Task 
             Rect W = {cp.x - K, cp.y - K, I.w + 2 * K, I.h + 2 * K};
             return A.cells_in(W) == S1.cells_in(W);
         };
+        // --match-clearance D: the copy's bounding box + D holds only cells of isolated copies (the
+        // region in its own place included); D = 1 is the dead border find_copies already checks
+        auto clear_of_junk = [&](const Univ &V, const Copy &cp, const vector<Copy> &all) {
+            const int D = cf.mclear;
+            if (D <= 1) return true;
+            const Img &I = imgs[cp.i];
+            Cells c = V.cells_in({cp.x - D, cp.y - D, I.w + 2 * D, I.h + 2 * D});
+            Cells mine;
+            for (auto &o : all)
+                for (auto &p : imgs[o.i].c) mine.push_back({p.x + o.x, p.y + o.y});
+            std::sort(mine.begin(), mine.end(), rowmajor);
+            for (auto &p : c) if (!std::binary_search(mine.begin(), mine.end(), p, rowmajor)) return false;
+            return true;
+        };
 
         std::deque<uint64_t> snaps(200, 0);  // generation_snapshots ('' never matches a hash)
         std::deque<bool> snapvalid(200, false);
@@ -881,10 +896,12 @@ static void search_xy(const Config &cf, const vector<State> &states, const Task 
                             if (cps.empty()) continue;
                             if (vgen < 0) { Vn.load(current_gen); vgen = 0; }
                             while (vgen < generation1 + 1) { Vn.step(); vgen++; }
-                            vector<Copy> keep;
+                            vector<Copy> keep, allcp = cps;
+                            if (cf.mclear > 1 && has_copy(U, {B.x, B.y, 0})) allcp.push_back({B.x, B.y, 0});
                             for (auto &cp : cps) {
                                 if (has_copy(Vn, cp)) continue;  // there without the spark too
                                 if (!survives(U, cp)) continue;
+                                if (!clear_of_junk(U, cp, allcp)) continue;
                                 keep.push_back(cp);
                             }
                             if (keep.empty()) continue;
@@ -1159,6 +1176,7 @@ static void usage(int code = 1) {
             "  --skip-period L     drop finds whose period is a multiple of one in L, e.g. 24 (not in the original)\n"
             "  --match-anywhere    C1 only: report isolated copies of the region anywhere, in any orientation (not in the original)\n"
             "  --match-survive K   with --match-anywhere: the copy must evolve as if alone for K gens (default 0)\n"
+            "  --match-clearance D with --match-anywhere: no cells but other copies within D of the copy's bounding box (default 1)\n"
             "  --sparks SPEC       spark lists per edge-run length, e.g. '1:-2,-1 0,1;*:0 0,2'; C1: ROW@COL cells, e.g. 0@-3,1 (see README; not in the original)\n"
             "  --threads N         OpenMP threads (default: all); use 1 to compare with the original\n"
             "  --trace             list every (x,y,z) actually searched\n"
@@ -1206,6 +1224,7 @@ int main(int argc, char **argv) {
         else if (o == "--max-finds") cf.max_finds = atol(need(i).c_str());
         else if (o == "--match-anywhere") cf.anywhere = true;
         else if (o == "--match-survive") cf.msurvive = atoi(need(i).c_str());
+        else if (o == "--match-clearance") cf.mclear = atoi(need(i).c_str());
         else if (o == "--sparks") {
             try { parse_sparks(need(i), cf); } catch (std::exception &e) { fprintf(stderr, "error: %s\n", e.what()); return 1; }
         }
@@ -1245,6 +1264,8 @@ int main(int argc, char **argv) {
     if (cf.gens < 1 || cf.gens2 < 1) { fprintf(stderr, "error: --gens and --gens2 must be at least 1\n"); return 1; }
     if (cf.sparks_2d && cf.mode != C1) { fprintf(stderr, "error: spark cells outside column -2 (ROW@COL) need --mode C1\n"); return 1; }
     if (cf.msurvive && !cf.anywhere) { fprintf(stderr, "error: --match-survive needs --match-anywhere\n"); return 1; }
+    if (cf.mclear != 1 && !cf.anywhere) { fprintf(stderr, "error: --match-clearance needs --match-anywhere\n"); return 1; }
+    if (cf.mclear < 1) { fprintf(stderr, "error: --match-clearance must be at least 1\n"); return 1; }
     if (cf.msurvive < 0) { fprintf(stderr, "error: --match-survive must be at least 0\n"); return 1; }
     if (cf.anywhere && (cf.mode != C1 || cf.rotate || cf.skip_unsparked || !cf.skip_periods.empty())) {
         fprintf(stderr, "error: --match-anywhere needs --mode C1 and can't be combined with --rotate, --skip-unsparked or "
@@ -1382,7 +1403,7 @@ int main(int argc, char **argv) {
     printf("# sparkler: rule %s, mode %s%s, x %d..%d, y %d..%d, %zu offsets, gens %d/%d\n", cf.rule.c_str(),
            mode_name(mode), cf.rotate ? " rotate" : "", sx, ex, sy, ey, tasks.size(), cf.gens, cf.gens2);
     if (cf.sparks_set) printf("# sparks: %s\n", sparks_text(cf).c_str());
-    if (cf.anywhere) printf("# match-anywhere, survive %d\n", cf.msurvive);
+    if (cf.anywhere) printf("# match-anywhere, survive %d, clearance %d\n", cf.msurvive, cf.mclear);
     {
         string in = to_rle(cf.input, cf.rule, "input pattern");
         if (cf.anywhere) { size_t a = in.find("#CXRLE"); in.erase(a, in.find('\n', a) + 1 - a); }  // plain RLE in this mode

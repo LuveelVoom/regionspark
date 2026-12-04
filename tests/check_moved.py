@@ -2,16 +2,17 @@
 # panels (region at gen 0 | gen G with the spark | gen T). Checks: region -G-> middle panel minus the
 # spark cells (a superset if gliders were deleted), middle -N-> right panel, and in the right panel
 # exactly the claimed copies of the region qualify (dead 1-cell border, not in the unsparked run, not
-# the region in place, light cone undisturbed for the header's survive K), with none at gens 1..N-1.
+# the region in place, light cone undisturbed for the header's survive K, nothing but copies within the
+# header's clearance D), with none at gens 1..N-1.
 # Orientations come from grid rotations/mirrors here, not from the C++ transform matrices.
 # usage: python3 tests/check_moved.py RULE run.txt
 import sys, os, re
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'mock'))
 import golly as g
 g.setrule(sys.argv[1]); L = open(sys.argv[2]).read().split('\n')
-m = re.search(r'# match-anywhere, survive (\d+)', '\n'.join(L[:5]))
+m = re.search(r'# match-anywhere, survive (\d+)(?:, clearance (\d+))?', '\n'.join(L[:5]))
 if not m: sys.exit('no "# match-anywhere" header line')
-K = int(m[1]); GAP = 8
+K = int(m[1]); D = int(m[2] or 1); GAP = 8
 
 def run(c, n): g.new(''); [g.setcell(x, y, 1) for x, y in c]; g.run(n); return set(g._cells)
 def grid(c):  # list of row strings, top-left at the bounding box corner
@@ -60,12 +61,21 @@ for i, l in enumerate(L):
     for key, gr in imgs.items(): byshape.setdefault(tuple(gr), key)  # first name, as in the C++ order
     def qualifying(state, n):
         nat = run(two, n); out = set()
+        iso = []  # every isolated copy, the region in place included: not junk for the clearance test
+        for gr in byshape:
+            ax, ay = min(cells(gr), key=lambda p: (p[1], p[0]))
+            for qx, qy in state:
+                if isolated(state, qx - ax, qy - ay, gr): iso.append((qx - ax, qy - ay, gr))
+        copycells = {(a + x, b + y) for x, y, gr in iso for a, b in cells(gr)}
+        def clear(x, y, gr):
+            return all(p in copycells for p in state
+                       if x - D <= p[0] < x + len(gr[0]) + D and y - D <= p[1] < y + len(gr) + D)
         for gr in byshape:
             ax, ay = min(cells(gr), key=lambda p: (p[1], p[0]))
             for qx, qy in state:
                 x, y = qx - ax, qy - ay
                 if byshape[gr] == 'id' and (x, y) == home: continue
-                if isolated(state, x, y, gr) and not isolated(nat, x, y, gr) and survives(state, x, y, gr):
+                if isolated(state, x, y, gr) and not isolated(nat, x, y, gr) and survives(state, x, y, gr) and clear(x, y, gr):
                     out.add((x - home[0], y - home[1], byshape[gr]))
         return out
     nat = run(one, G)
